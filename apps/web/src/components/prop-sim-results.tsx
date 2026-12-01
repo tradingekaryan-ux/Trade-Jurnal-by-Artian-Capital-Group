@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -119,6 +120,91 @@ const pct = (value: number | null | undefined, digits = 1) =>
 const money = (value: number | null | undefined) =>
   value == null ? "—" : `$${fmtNumber(value, 2)}`;
 
+/**
+ * Recharts writes SVG presentation attributes (stroke/fill), and browsers do
+ * not resolve `var(--x)` inside those attributes. Resolve the theme tokens to
+ * concrete colors instead, and re-read them whenever the theme class flips.
+ */
+function useChartTheme() {
+  const [theme, setTheme] = useState({
+    primary: "#a855f7",
+    destructive: "#fb7185",
+    muted: "#9a93b0",
+    grid: "#282139",
+  });
+  useEffect(() => {
+    const read = () => {
+      const style = getComputedStyle(document.documentElement);
+      const token = (name: string, fallback: string) =>
+        style.getPropertyValue(name).trim() || fallback;
+      setTheme({
+        primary: token("--primary", "#a855f7"),
+        destructive: token("--destructive", "#fb7185"),
+        muted: token("--muted-foreground", "#9a93b0"),
+        grid: token("--border", "#282139"),
+      });
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+  return theme;
+}
+
+type TooltipRow = {
+  name?: string | number;
+  value?: unknown;
+  color?: string;
+  stroke?: string;
+};
+
+/** Theme-aware replacement for the default white Recharts tooltip. */
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  maxItems = 8,
+  formatValue,
+  labelFormatter,
+}: {
+  active?: boolean;
+  payload?: TooltipRow[];
+  label?: string | number;
+  maxItems?: number;
+  formatValue?: (value: unknown) => string;
+  labelFormatter?: (label: string | number) => string;
+}) {
+  if (!active || !payload?.length) return null;
+  const rows = payload.slice(0, maxItems);
+  const hidden = payload.length - rows.length;
+  const display = (value: unknown) => {
+    if (formatValue) return formatValue(value);
+    if (Array.isArray(value)) return value.map((v) => fmtNumber(Number(v), 0)).join(" – ");
+    return typeof value === "number" ? value.toLocaleString() : String(value ?? "");
+  };
+  return (
+    <div className="pointer-events-none min-w-[9rem] rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-xl">
+      {label !== undefined && (
+        <p className="mb-1 font-medium">{labelFormatter ? labelFormatter(label) : label}</p>
+      )}
+      <div className="space-y-0.5">
+        {rows.map((row, index) => (
+          <div key={`${row.name ?? "series"}-${index}`} className="flex items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ background: row.color ?? row.stroke ?? "currentColor" }}
+            />
+            <span className="text-muted-foreground">{row.name}</span>
+            <span className="ml-auto font-mono font-medium">{display(row.value)}</span>
+          </div>
+        ))}
+        {hidden > 0 && <p className="text-muted-foreground">+{hidden} jalur lainnya</p>}
+      </div>
+    </div>
+  );
+}
+
 function MetricCard({
   title,
   value,
@@ -157,6 +243,7 @@ function HistogramChart({
   histogram: Histogram | null | undefined;
   label: string;
 }) {
+  const theme = useChartTheme();
   if (!histogram || !histogram.counts.length) {
     return (
       <p className="py-8 text-center text-sm text-muted-foreground">
@@ -176,13 +263,16 @@ function HistogramChart({
       <p className="text-xs text-muted-foreground">{label}</p>
       <ResponsiveContainer width="100%" height={250}>
         <BarChart data={chartData} layout="vertical">
-          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-          <XAxis type="number" dataKey="count" />
-          <YAxis dataKey="range" type="category" width={110} tick={{ fontSize: 10 }} />
-          <Tooltip
-            formatter={(value) => (typeof value === "number" ? value.toLocaleString() : "")}
+          <CartesianGrid stroke={theme.grid} strokeDasharray="3 3" opacity={0.4} />
+          <XAxis type="number" dataKey="count" tick={{ fill: theme.muted, fontSize: 10 }} />
+          <YAxis
+            dataKey="range"
+            type="category"
+            width={110}
+            tick={{ fill: theme.muted, fontSize: 10 }}
           />
-          <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+          <Tooltip content={<ChartTooltip />} cursor={{ fill: theme.primary, fillOpacity: 0.12 }} />
+          <Bar dataKey="count" name="Frekuensi" fill={theme.primary} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -240,6 +330,7 @@ function DistributionCard({
 
 /** 800-path style fan chart with p05–p95 and p25–p75 bands + median loss floor. */
 function EquityFanChart({ trace }: { trace: PropSimResult["trace"] }) {
+  const theme = useChartTheme();
   const paths = (trace?.challenge ?? []).filter((path) => path.equity.length > 0);
   if (!paths.length) {
     return (
@@ -272,25 +363,25 @@ function EquityFanChart({ trace }: { trace: PropSimResult["trace"] }) {
   return (
     <ResponsiveContainer width="100%" height={380}>
       <AreaChart data={points}>
-        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-        <XAxis dataKey="day" tick={{ fontSize: 10 }} />
-        <YAxis tickFormatter={(value) => fmtNumber(value, 0)} tick={{ fontSize: 10 }} width={70} />
-        <Tooltip
-          labelFormatter={(day) => `Day ${day}`}
-          formatter={(value) =>
-            Array.isArray(value)
-              ? value.map((v) => fmtNumber(v, 0)).join(" – ")
-              : fmtNumber(Number(value), 0)
-          }
+        <CartesianGrid stroke={theme.grid} strokeDasharray="3 3" opacity={0.45} />
+        <XAxis dataKey="day" tick={{ fill: theme.muted, fontSize: 10 }} />
+        <YAxis
+          tickFormatter={(value) => fmtNumber(value, 0)}
+          tick={{ fill: theme.muted, fontSize: 10 }}
+          width={70}
         />
-        <Legend />
+        <Tooltip
+          content={<ChartTooltip labelFormatter={(day) => `Day ${day}`} />}
+          cursor={{ stroke: theme.muted, strokeDasharray: "3 3" }}
+        />
+        <Legend wrapperStyle={{ color: theme.muted, fontSize: 11 }} />
         <Area
           type="monotone"
           dataKey="band95"
           name="p05–p95"
-          stroke="hsl(var(--primary))"
-          strokeOpacity={0.35}
-          fill="hsl(var(--primary))"
+          stroke={theme.primary}
+          strokeOpacity={0.45}
+          fill={theme.primary}
           fillOpacity={0.18}
           isAnimationActive={false}
         />
@@ -298,18 +389,18 @@ function EquityFanChart({ trace }: { trace: PropSimResult["trace"] }) {
           type="monotone"
           dataKey="band50"
           name="p25–p75"
-          stroke="hsl(var(--primary))"
-          strokeOpacity={0.6}
-          fill="hsl(var(--primary))"
-          fillOpacity={0.32}
+          stroke={theme.primary}
+          strokeOpacity={0.8}
+          fill={theme.primary}
+          fillOpacity={0.38}
           isAnimationActive={false}
         />
         <Line
           type="monotone"
           dataKey="median"
           name="Median equity"
-          stroke="hsl(var(--primary))"
-          strokeWidth={2}
+          stroke={theme.primary}
+          strokeWidth={2.5}
           dot={false}
           isAnimationActive={false}
         />
@@ -317,8 +408,8 @@ function EquityFanChart({ trace }: { trace: PropSimResult["trace"] }) {
           type="monotone"
           dataKey="floor"
           name="Median max-loss floor"
-          stroke="hsl(var(--destructive))"
-          strokeWidth={1.5}
+          stroke={theme.destructive}
+          strokeWidth={2}
           strokeDasharray="5 4"
           dot={false}
           isAnimationActive={false}
@@ -329,6 +420,7 @@ function EquityFanChart({ trace }: { trace: PropSimResult["trace"] }) {
 }
 
 function TraceChart({ paths, label }: { paths: TracePath[]; label: string }) {
+  const theme = useChartTheme();
   const shown = paths.filter((path) => path.equity.length > 0).slice(0, 60);
   if (!shown.length) {
     return (
@@ -340,15 +432,22 @@ function TraceChart({ paths, label }: { paths: TracePath[]; label: string }) {
   return (
     <ResponsiveContainer width="100%" height={400}>
       <RechartsLineChart>
-        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+        <CartesianGrid stroke={theme.grid} strokeDasharray="3 3" opacity={0.45} />
         <XAxis
           dataKey="day"
-          tick={{ fontSize: 10 }}
+          tick={{ fill: theme.muted, fontSize: 10 }}
           type="number"
           domain={["dataMin", "dataMax"]}
         />
-        <YAxis tickFormatter={(value) => fmtNumber(value, 0)} width={70} />
-        <Tooltip formatter={(value) => fmtNumber(Number(value), 0)} />
+        <YAxis
+          tickFormatter={(value) => fmtNumber(value, 0)}
+          tick={{ fill: theme.muted, fontSize: 10 }}
+          width={70}
+        />
+        <Tooltip
+          content={<ChartTooltip maxItems={6} labelFormatter={(day) => `Day ${day}`} />}
+          cursor={{ stroke: theme.muted, strokeDasharray: "3 3" }}
+        />
         {shown.map((path, i) => (
           <Line
             key={path.pathIndex}
@@ -356,9 +455,9 @@ function TraceChart({ paths, label }: { paths: TracePath[]; label: string }) {
             type="monotone"
             dataKey="value"
             name={`Path ${path.pathIndex}`}
-            stroke={`hsl(${(i * 360) / shown.length}, 70%, 50%)`}
-            strokeWidth={1.2}
-            strokeOpacity={0.6}
+            stroke={`hsl(${(i * 360) / shown.length}, 75%, 60%)`}
+            strokeWidth={1.6}
+            strokeOpacity={0.85}
             dot={false}
             isAnimationActive={false}
           />

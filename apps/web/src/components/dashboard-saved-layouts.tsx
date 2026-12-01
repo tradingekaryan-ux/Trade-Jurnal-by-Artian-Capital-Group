@@ -63,6 +63,7 @@ export function DashboardSavedLayouts({
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
+        <div className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm" />
         <Popover.Content
           className="dashboard-customize-panel dashboard-layout-panel"
           align="start"

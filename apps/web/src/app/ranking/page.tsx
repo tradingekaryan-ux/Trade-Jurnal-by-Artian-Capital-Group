@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { SharePreview, type BgTransform } from "@/components/share-preview";
 import { BackgroundControls } from "@/components/background-controls";
+
 import {
   CERT_HEIGHT,
   CERT_WIDTH,

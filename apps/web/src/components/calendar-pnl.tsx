@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { CalendarMonth } from "@luxalgo/journal-core";
 import { cn, fmtMoney } from "@/lib/utils";
 import { Pnl } from "./pnl";
-import { MonetaryValue, usePrivacy } from "./privacy";
+
 import type { CalendarPnlPoint } from "@/lib/calendar-insights";
 import { CalendarDayPreview } from "./calendar-day-preview";
 
@@ -99,7 +99,7 @@ function CalendarWeekRow({
   runningPnl?: Record<string, CalendarPnlPoint[]>;
 }) {
   const search = useSearchParams();
-  const privacy = usePrivacy();
+
   return (
     <>
       {week.days.map((day, dayIndex) => {
@@ -127,14 +127,14 @@ function CalendarWeekRow({
                   monetary={monetary}
                 />
               ) : (
-                `${!monetary ? "Multiple currencies" : privacy ? "P&L hidden" : fmtMoney(day.netPnl, currency)} · ${day.trades} trades`
+                `${!monetary ? "Multiple currencies" : fmtMoney(day.netPnl, currency)} · ${day.trades} trades`
               )
             }
           >
             <Link
               key={day.date}
               href={`/journal/${day.date}?${search}`}
-              aria-label={`${day.date}, ${!monetary ? "Multiple currencies" : privacy ? "P&L hidden" : fmtMoney(day.netPnl, currency)}, ${day.trades} trades`}
+              aria-label={`${day.date}, {!monetary ? "Multiple currencies" : fmtMoney(day.netPnl, currency)}, ${day.trades} trades`}
               className={cn(
                 "journal-calendar-day journal-calendar-day-link min-w-0 rounded-md border",
                 !traded && "border-transparent bg-muted/30",
@@ -158,18 +158,10 @@ function CalendarWeekRow({
               {traded && (
                 <>
                   <div className="journal-calendar-full tnum font-medium">
-                    {monetary ? (
-                      <MonetaryValue>{fmtMoney(day.netPnl, currency)}</MonetaryValue>
-                    ) : (
-                      "—"
-                    )}
+                    {monetary ? fmtMoney(day.netPnl, currency) : "—"}
                   </div>
                   <div className="journal-calendar-compact tnum font-medium">
-                    {monetary ? (
-                      <MonetaryValue>{compactMoney(day.netPnl, currency)}</MonetaryValue>
-                    ) : (
-                      "—"
-                    )}
+                    {monetary ? compactMoney(day.netPnl, currency) : "—"}
                   </div>
                   <div className="journal-calendar-trades text-muted-foreground">
                     {day.trades} trade{day.trades === 1 ? "" : "s"}

@@ -4,96 +4,99 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Dark-first trading terminal. P&L green/red follows the trader convention and
- * is NEVER load-bearing: every value is signed text, bars anchor to zero,
- * win/loss ships as text chips, markers differ by shape — color only reinforces.
+ * Artian Capital Group - White/Black dominant UI with lime-green accents
+ * Reference: mobile banking mockup with light/dark themes
+ * Light: dominant white, black accents, lime-green (#CCFF00) highlights
+ * Dark: dominant black, white accents, lime-green (#CCFF00) highlights
  */
 :root {
   color-scheme: light;
-  --background: #f9f9f7;
-  --foreground: #0b0b0b;
-  --card: #fcfcfb;
-  --card-foreground: #0b0b0b;
-  --popover: #fcfcfb;
-  --popover-foreground: #0b0b0b;
-  --primary: #16161a;
-  --primary-foreground: #fafafa;
-  --secondary: #f0efec;
-  --secondary-foreground: #16161a;
-  --muted: #f0efec;
-  --muted-foreground: #52514e;
-  --accent: #f0efec;
-  --accent-foreground: #16161a;
-  --destructive: #d03b3b;
-  --destructive-foreground: #fafafa;
-  --border: #e1e0d9;
-  --input: #e1e0d9;
-  --ring: #7c3aed;
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #fafafa;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #18181b;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #CCFF00;
+  --accent-foreground: #18181b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #18181b;
   --radius: 0.5rem;
 
-  /* Brand accent (violet): never the sole carrier of information. */
-  --brand: #7c3aed;
+  /* Brand accent (lime-green): subtle accent color */
+  --brand: #CCFF00;
 
-  /* viz tokens (validated: see docs/design.md) */
-  --viz-surface: #fcfcfb;
-  --ink-muted: #686760;
-  --gridline: #e1e0d9;
-  --baseline: #c3c2b7;
-  --profit: #006300;
-  --profit-fill: #0ca30c;
-  --loss: #d03b3b;
-  --neutral-mid: #f0efec;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --series-5: #e87ba4;
-  --series-6: #008300;
-  --series-7: #4a3aa7;
-  --series-8: #e34948;
+  /* viz tokens */
+  --viz-surface: #fafafa;
+  --ink-muted: #737373;
+  --gridline: #e5e5e5;
+  --baseline: #ededed;
+  --profit: #059669;
+  --profit-fill: #10b981;
+  --loss: #ef4444;
+  --neutral-mid: #f5f5f5;
+  --series-1: #3b82f6;
+  --series-2: #f97316;
+  --series-3: #10b981;
+  --series-4: #fbbf24;
+  --series-5: #CCFF00;
+  --series-6: #06b6d4;
+  --series-7: #ec4899;
+  --series-8: #f87171;
 }
 
 .dark {
   color-scheme: dark;
-  /* Violet-ink analytics theme (see docs/22-desain-referensi.md). */
-  --background: #08070d;
-  --foreground: #edeaf6;
-  --card: #100e18;
-  --card-foreground: #edeaf6;
-  --popover: #151224;
-  --popover-foreground: #edeaf6;
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
-  --secondary: #1a1629;
-  --secondary-foreground: #e9e4f6;
-  --muted: #151221;
-  --muted-foreground: #9a93b0;
-  --accent: #1e1933;
-  --accent-foreground: #f2eefc;
-  --destructive: #fb7185;
+  /* Dark theme - dominant black with white accents and lime-green highlights */
+  --background: #0d0d0d;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a3a3a3;
+  --accent: #CCFF00;
+  --accent-foreground: #0d0d0d;
+  --destructive: #f87171;
   --destructive-foreground: #ffffff;
-  --border: #282139;
-  --input: #2c2440;
-  --ring: #a855f7;
+  --border: #3f3f4f;
+  --input: #3f3f4f;
+  --ring: #fafafa;
+  --radius: 0.5rem;
 
-  --brand: #a855f7;
+  /* Brand accent (lime-green): subtle accent color */
+  --brand: #CCFF00;
 
-  --viz-surface: #100e18;
-  --ink-muted: #9a93b0;
-  --gridline: #221c32;
-  --baseline: #352c4c;
-  --profit: #34d399;
+  --viz-surface: #18181b;
+  --ink-muted: #a3a3a3;
+  --gridline: #3f3f4f;
+  --baseline: #3f3f4f;
+  --profit: #22c55e;
   --profit-fill: #10b981;
-  --loss: #fb7185;
-  --neutral-mid: #2b2440;
-  --series-1: #a855f7;
+  --loss: #f87171;
+  --neutral-mid: #27272a;
+  --series-1: #CCFF00;
   --series-2: #ec4899;
-  --series-3: #34d399;
-  --series-4: #f59e0b;
-  --series-5: #60a5fa;
-  --series-6: #22d3ee;
-  --series-7: #c084fc;
-  --series-8: #fb7185;
+  --series-3: #22c55e;
+  --series-4: #fbbf24;
+  --series-5: #CCFF00;
+  --series-6: #06b6d4;
+  --series-7: #ec4899;
+  --series-8: #f87171;
 }
 
 @theme inline {
@@ -150,7 +153,7 @@
     0 1px 2px rgb(0 0 0 / 0.25);
 }
 
-/* The shell keeps navigation and privacy within reach at every window size. */
+/* The shell keeps navigation within reach at every window size. */
 .journal-shell {
   --journal-header-offset: 56px;
 }
@@ -431,11 +434,6 @@ body.dashboard-is-dragging .journal-hover-card {
     opacity 140ms ease-out,
     padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.journal-sidebar-privacy {
-  display: flex;
-  justify-content: center;
-  transition: padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
 .journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-home {
   justify-content: center;
   padding-inline: 0;
@@ -453,6 +451,11 @@ body.dashboard-is-dragging .journal-hover-card {
   justify-content: center;
   gap: 0;
   padding-inline: 0;
+}
+.journal-sidebar-privacy {
+  display: flex;
+  justify-content: center;
+  transition: padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-privacy {
   padding-inline: 0;
@@ -1853,19 +1856,172 @@ body.dashboard-is-dragging * {
   border-radius: 0;
 }
 
-/* ─── Violet analytics shell (reference design, 28 Nov 2026) ──────────────────
+/* ─── Glassmorphism UI shell (reference design) ────────────────────────────────
    Token-level theming above reaches every page and every chart automatically.
-   These rules add the glass panels, ambient glow and pill controls. Styling
-   only — no component structure or behaviour is changed. */
-.dark body {
-  background-image:
-    radial-gradient(1100px 620px at 8% -12%, rgb(124 58 237 / 0.16), transparent 62%),
-    radial-gradient(900px 520px at 100% -4%, rgb(217 70 239 / 0.1), transparent 58%),
-    radial-gradient(1000px 700px at 48% 116%, rgb(45 212 191 / 0.07), transparent 62%);
+   These rules add glass panels, backdrop-blur, ambient glow and pill controls.
+   Styling only — no component structure or behaviour is changed. */
+
+/* Body background with subtle gradient mesh */
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(204 255 0 / 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgb(204 255 0 / 0.03) 0%, transparent 50%),
+    var(--background);
   background-attachment: fixed;
 }
+.dark body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(204 255 0 / 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgb(204 255 0 / 0.04) 0%, transparent 50%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+/* Glassmorphism card base */
+.card,
+[class*="rounded-xl border bg-card"],
+[class*="rounded-lg border bg-card"] {
+  background: color-mix(in srgb, var(--card) 60%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  box-shadow:
+    0 4px 24px rgb(0 0 0 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.dark .card,
+.dark [class*="rounded-xl border bg-card"],
+.dark [class*="rounded-lg border bg-card"] {
+  background: color-mix(in srgb, var(--card) 50%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+  box-shadow:
+    0 4px 24px rgb(0 0 0 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Glassmorphism popover & dialog */
+[role="dialog"],
+.popover-content,
+[data-slot="dialog-content"],
+[data-slot="popover-content"] {
+  background: color-mix(in srgb, var(--popover) 70%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 0.15),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+/* Glassmorphism sidebar */
+.journal-sidebar,
+[data-slot="sidebar"] {
+  background: color-mix(in srgb, var(--background) 70%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-right: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+}
+
+/* Glassmorphism header */
+.journal-mobile-header,
+header.sticky {
+  background: color-mix(in srgb, var(--background) 75%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+}
+
+/* Glassmorphism inputs */
+input,
+textarea,
+select,
+[role="combobox"] {
+  background: color-mix(in srgb, var(--background) 60%, transparent) !important;
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+}
+
+/* Glassmorphism buttons (primary) */
+button.bg-primary,
+.execution-submit {
+  background: linear-gradient(135deg, #CCFF00, #a8e600) !important;
+  color: #0d0d0d !important;
+  border: 1px solid color-mix(in srgb, #18181b 50%, transparent);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  box-shadow:
+    0 4px 16px rgb(204 255 0 / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+button.bg-primary:hover:not(:disabled),
+.execution-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+/* Glassmorphism tabs */
+[role="tab"][data-state="active"] {
+  background: color-mix(in srgb, #CCFF00 20%, transparent) !important;
+  color: var(--foreground);
+  border: 1px solid color-mix(in srgb, #CCFF00 40%, transparent);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  box-shadow:
+    0 2px 12px rgb(204 255 0 / 0.15),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+.dark [role="tab"][data-state="active"] {
+  background: color-mix(in srgb, #CCFF00 15%, transparent) !important;
+  color: var(--foreground);
+  border: 1px solid color-mix(in srgb, #CCFF00 30%, transparent);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  box-shadow:
+    0 2px 12px rgb(204 255 0 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Glassmorphism filter bar */
+.journal-filter-bar {
+  background: color-mix(in srgb, var(--background) 75%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+}
+
+/* Glassmorphism nav overlay */
+.journal-nav-overlay {
+  background: color-mix(in srgb, var(--background) 40%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+/* Glassmorphism table rows */
+table tbody tr:hover {
+  background: color-mix(in srgb, #CCFF00 2%, transparent) !important;
+}
+
+/* Glassmorphism scrollbar */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
 .dark ::selection {
-  background: rgb(168 85 247 / 0.32);
+  background: rgb(204 255 0 / 0.32);
 }
 .dark .card-sheen {
   border-color: transparent;
@@ -1874,40 +2030,40 @@ body.dashboard-is-dragging * {
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(
         135deg,
-        rgb(168 85 247 / 0.55),
-        rgb(217 70 239 / 0.16) 52%,
-        rgb(45 212 191 / 0.34)
+        rgb(204 255 0 / 0.25),
+        rgb(204 255 0 / 0.08) 52%,
+        rgb(204 255 0 / 0.15)
       )
       border-box;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 12px 34px rgb(0 0 0 / 0.26),
-    0 0 32px rgb(124 58 237 / 0.07);
+    0 0 32px rgb(204 255 0 / 0.04);
 }
 .dark .journal-menu-surface {
-  border-color: rgb(168 85 247 / 0.28);
-  background: linear-gradient(160deg, #171329, #100e18);
+  border-color: rgb(204 255 0 / 0.28);
+  background: linear-gradient(160deg, #1a1a1a, #0d0d0d);
   box-shadow:
     0 20px 60px rgb(0 0 0 / 0.5),
-    0 0 0 1px rgb(168 85 247 / 0.08),
+    0 0 0 1px rgb(204 255 0 / 0.08),
     inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 .dark .journal-sidebar-nav-link[aria-current="page"] {
-  background: linear-gradient(100deg, rgb(168 85 247 / 0.34), rgb(236 72 153 / 0.12));
+  background: linear-gradient(100deg, rgb(204 255 0 / 0.25), rgb(204 255 0 / 0.08));
   color: #fff;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgb(168 85 247 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(204 255 0 / 0.4);
 }
 .dark .journal-sidebar-nav-link[aria-current="page"] svg {
-  color: #d8b4fe !important;
+  color: #CCFF00 !important;
 }
 .dark button.bg-primary,
 .dark .execution-submit {
   border-color: transparent !important;
-  background: linear-gradient(100deg, #8b5cf6, #d946ef) !important;
-  color: #fff !important;
+  background: #CCFF00 !important;
+  color: #0d0d0d !important;
   box-shadow:
-    0 8px 24px rgb(139 92 246 / 0.32),
+    0 8px 24px rgb(204 255 0 / 0.25),
     inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 .dark button.bg-primary:hover:not(:disabled),
@@ -1926,22 +2082,22 @@ body.dashboard-is-dragging * {
 .dark input:focus-visible,
 .dark textarea:focus-visible,
 .dark [role="combobox"]:focus-visible {
-  border-color: rgb(168 85 247 / 0.7);
-  box-shadow: 0 0 0 3px rgb(168 85 247 / 0.16);
+  border-color: rgb(204 255 0 / 0.7);
+  box-shadow: 0 0 0 3px rgb(204 255 0 / 0.16);
 }
 .dark table tbody tr:hover {
-  background: rgb(168 85 247 / 0.05);
+  background: rgb(204 255 0 / 0.05);
 }
 .dark * {
   scrollbar-width: thin;
-  scrollbar-color: #3b2f57 transparent;
+  scrollbar-color: #3f3f4f transparent;
 }
 .dark *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 .dark *::-webkit-scrollbar-thumb {
-  background: #3b2f57;
+  background: #3f3f4f;
   border-radius: 8px;
 }
 .dark *::-webkit-scrollbar-track {
@@ -1949,14 +2105,14 @@ body.dashboard-is-dragging * {
 }
 
 .dark [role="tab"][data-state="active"] {
-  background: linear-gradient(100deg, #8b5cf6, #d946ef);
-  color: #fff;
+  background: #CCFF00;
+  color: #0d0d0d;
   box-shadow:
-    0 4px 14px rgb(139 92 246 / 0.3),
+    0 4px 14px rgb(204 255 0 / 0.3),
     inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 .dark [role="tab"]:not([data-state="active"]):hover {
-  background: rgb(168 85 247 / 0.12);
+  background: rgb(204 255 0 / 0.12);
   color: var(--foreground);
 }
 
@@ -1967,11 +2123,12 @@ body.dashboard-is-dragging * {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 32%, transparent);
 }
 .dark [role="tab"][data-state="active"] {
-  background: linear-gradient(100deg, #7c3aed, #c026d3);
+  background: #CCFF00;
 }
 .dark button.bg-primary,
 .dark .execution-submit {
-  background: linear-gradient(100deg, #7c3aed, #c026d3) !important;
+  background: #CCFF00 !important;
+  color: #0d0d0d !important;
 }
 
 /* ─── Background editing console ───────────────────────────────────────────── */
@@ -1991,7 +2148,7 @@ body.dashboard-is-dragging * {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #d8b4fe;
+  color: #CCFF00;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   font-weight: 700;
@@ -2072,7 +2229,7 @@ body.dashboard-is-dragging * {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border: 1px solid #3b2f57;
+  border: 1px solid #3f3f4f;
   border-bottom-width: 3px;
   border-radius: 6px;
   background: linear-gradient(180deg, #2a2340, #1c172b);
@@ -2111,7 +2268,7 @@ body.dashboard-is-dragging * {
   flex: 1;
   align-items: center;
   gap: 2px;
-  border: 1px solid #3b2f57;
+  border: 1px solid #3f3f4f;
   border-radius: 4px;
   background: #07060c;
   padding-inline: 6px;

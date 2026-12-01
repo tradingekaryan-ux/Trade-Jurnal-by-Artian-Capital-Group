@@ -127,10 +127,10 @@ const money = (value: number | null | undefined) =>
  */
 function useChartTheme() {
   const [theme, setTheme] = useState({
-    primary: "#a855f7",
+    primary: "#18181b",
     destructive: "#fb7185",
-    muted: "#9a93b0",
-    grid: "#282139",
+    muted: "#737373",
+    grid: "#e5e5e5",
   });
   useEffect(() => {
     const read = () => {
@@ -138,10 +138,10 @@ function useChartTheme() {
       const token = (name: string, fallback: string) =>
         style.getPropertyValue(name).trim() || fallback;
       setTheme({
-        primary: token("--primary", "#a855f7"),
+        primary: token("--primary", "#18181b"),
         destructive: token("--destructive", "#fb7185"),
-        muted: token("--muted-foreground", "#9a93b0"),
-        grid: token("--border", "#282139"),
+        muted: token("--muted-foreground", "#737373"),
+        grid: token("--border", "#e5e5e5"),
       });
     };
     read();
@@ -227,7 +227,7 @@ function MetricCard({
           </div>
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{title}</p>
-            <p className="truncate text-xl font-bold">{value}</p>
+            {value}
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
           </div>
         </div>

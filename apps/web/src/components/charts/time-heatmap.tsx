@@ -4,7 +4,7 @@ import { useMemo, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { EChartsOption } from "echarts";
 import { fmtMoney, fmtNumber } from "@/lib/utils";
-import { usePrivacy } from "../privacy";
+
 import { useVizTokens } from "./tokens";
 
 const EChart = dynamic(() => import("./echart").then((module) => module.EChart), { ssr: false });
@@ -30,7 +30,6 @@ export function TimeHeatmap({
   currency?: string;
 }) {
   const t = useVizTokens();
-  const privateMode = usePrivacy();
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -94,13 +93,13 @@ export function TimeHeatmap({
         {
           type: "value",
           gridIndex: 0,
-          name: privateMode ? "Net P&L (hidden)" : `Net P&L (${currency})`,
+          name: `Net P&L (${currency})`,
           nameTextStyle: { color: t.inkMuted, fontSize: 11 },
           splitLine: { lineStyle: { color: t.gridline } },
           axisLabel: {
             color: t.inkMuted,
             fontSize: 11,
-            formatter: (value: number) => (privateMode ? "••••" : fmtNumber(value, 0)),
+            formatter: (value: number) => fmtNumber(value, 0),
           },
         },
         {
@@ -117,7 +116,7 @@ export function TimeHeatmap({
           type: "bar",
           name: "Net P&L",
           tooltip: {
-            valueFormatter: (value) => (privateMode ? "Hidden" : fmtMoney(Number(value), currency)),
+            valueFormatter: (value) => fmtMoney(Number(value), currency),
           },
           xAxisIndex: 0,
           yAxisIndex: 0,
@@ -143,11 +142,11 @@ export function TimeHeatmap({
         },
       ],
     };
-  }, [hours, t, privateMode, currency]);
+  }, [hours, t, currency]);
 
   return (
     <div ref={host} style={{ height }}>
-      {visible && option && <EChart key={String(privateMode)} option={option} height={height} />}
+      {visible && option && <EChart key={String(currency)} option={option} height={height} />}
     </div>
   );
 }

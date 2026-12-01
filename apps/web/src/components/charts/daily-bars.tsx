@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { fmtMoney } from "@/lib/utils";
-import { usePrivacy } from "../privacy";
+
 import { tooltipStyle, useVizTokens } from "./tokens";
 import { ChartFrame } from "./chart-frame";
 
@@ -35,13 +35,12 @@ export function DailyBars({
   currency?: string;
 }) {
   const t = useVizTokens();
-  const privateMode = usePrivacy();
   if (!t) return <div style={{ height }} />;
   return (
     <ChartFrame height={height}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
-          key={String(privateMode)}
+          key={Date.now()}
           data={data}
           margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
           barCategoryGap="20%"
@@ -59,17 +58,12 @@ export function DailyBars({
             tickLine={false}
             axisLine={false}
             width={70}
-            tickFormatter={(value: number) =>
-              privateMode ? "••••" : fmtMoney(value, currency).replace(/\.00$/, "")
-            }
+            tickFormatter={(value: number) => fmtMoney(value, currency).replace(/\.00$/, "")}
           />
           <ReferenceLine y={0} stroke={t.baseline} />
           <Tooltip
             contentStyle={tooltipStyle(t)}
-            formatter={(value) => [
-              privateMode ? "Hidden" : fmtMoney(Number(value), currency),
-              "Net P&L",
-            ]}
+            formatter={(value) => [fmtMoney(Number(value), currency), "Net P&L"]}
             cursor={{ fill: t.gridline, opacity: 0.4 }}
           />
           <Bar dataKey="netPnl" isAnimationActive={false} maxBarSize={28}>

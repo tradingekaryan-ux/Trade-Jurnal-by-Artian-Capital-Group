@@ -179,7 +179,7 @@ it("applies every supported journal filter using the same predicate as the visib
     playbookId: "strategy-a",
     direction: "long",
     status: "win",
-    assetClass: "equity",
+    assetClass: "stock",
     reviewed: "yes",
     ratingMin: "4",
     ratingMax: "4",

@@ -1,7 +1,7 @@
 import { handler, ok, bad } from "@/server/api";
 import { db } from "@/db";
 import { trades, accounts } from "@/db/schema";
-import { isNotNull, count, eq } from "drizzle-orm";
+import { count, inArray } from "drizzle-orm";
 
 /**
  * Mengembalikan daftar akun jurnal yang memiliki trade, dikelompokkan
@@ -9,33 +9,22 @@ import { isNotNull, count, eq } from "drizzle-orm";
  *
  * Crypto dan US Stock ditandai "not supported" untuk bootstrap
  * karena engine prop-firm saat ini hanya mendukung CFD/Futures.
+ *
+ * Mapping: database instrument categories (forex, commodity, indice, crypto-spot,
+ * crypto-perp, stock) plus legacy values (cfd, crypto, equity) to frontend
+ * asset classes (cfd, futures, crypto, stock).
  */
 export const GET = handler(async () => {
-  // Ambil semua akun yang memiliki trade dengan asset class
-  const rows = db
-    .select({
-      accountId: trades.accountId,
-      assetClass: trades.assetClass,
-      tradeCount: count(),
-    })
-    .from(trades)
-    .where(isNotNull(trades.assetClass))
-    .groupBy(trades.accountId, trades.assetClass)
-    .orderBy(trades.accountId, trades.assetClass)
-    .all() as Array<{
-      accountId: string;
-      assetClass: string | null;
-      tradeCount: number;
-    }>;
+  // Mapping frontend asset class ke database asset_class
+  // Database stores instrument categories (forex, commodity, indice, futures,
+  // crypto-spot, crypto-perp, stock) plus legacy values (cfd, crypto, equity).
+  const assetClassMap: Record<string, string[]> = {
+    cfd: ["cfd", "forex", "commodity", "indice"],
+    futures: ["futures"],
+    crypto: ["crypto", "crypto-spot", "crypto-perp"],
+    stock: ["stock", "equity"],
+  };
 
-  // Muat nama akun dari tabel accounts
-  const accountRows = db.select().from(accounts).all() as Array<{
-    id: string;
-    name: string;
-  }>;
-  const accountMap = new Map(accountRows.map((a) => [a.id, a.name]));
-
-  // Kelompokkan menurut asset class
   const byAssetClass: Record<string, Array<{ id: string; name: string; tradeCount: number }>> = {
     cfd: [],
     futures: [],
@@ -43,30 +32,41 @@ export const GET = handler(async () => {
     stock: [],
   };
 
-  for (const row of rows) {
-    const ac = (row.assetClass ?? "").toLowerCase();
-    const name = accountMap.get(row.accountId) ?? row.accountId;
+  // Query untuk setiap kelas aset frontend
+  for (const [frontendClass, dbClasses] of Object.entries(assetClassMap)) {
+    const rows = db
+      .select({
+        accountId: trades.accountId,
+        tradeCount: count(),
+      })
+      .from(trades)
+      .where(inArray(trades.assetClass, dbClasses))
+      .groupBy(trades.accountId)
+      .all() as Array<{
+      accountId: string;
+      tradeCount: number;
+    }>;
 
-    let key: keyof typeof byAssetClass;
-    if (ac === "cfd") key = "cfd";
-    else if (ac === "futures") key = "futures";
-    else if (ac === "crypto") key = "crypto";
-    else if (ac === "stock" || ac === "equity") key = "stock";
-    else continue;
+    // Muat nama akun
+    const accountIds = rows.map((r) => r.accountId);
+    const accountRows = accountIds.length
+      ? db.select().from(accounts).where(inArray(accounts.id, accountIds)).all()
+      : [];
+    const accountMap = new Map(accountRows.map((a) => [a.id, a.name]));
 
-    const acctId = row.accountId!;
-    const cnt = row.tradeCount!;
-    const bucket = byAssetClass[key]!;
-    // Hindari duplikasi akun dalam kelas aset yang sama
-    const exists = bucket.find((a) => a.id === acctId);
-    if (exists) {
-      exists.tradeCount += cnt;
-    } else {
-      bucket.push({
-        id: acctId,
-        name,
-        tradeCount: cnt,
-      });
+    for (const row of rows) {
+      const name = accountMap.get(row.accountId) ?? row.accountId;
+      const bucket = byAssetClass[frontendClass]!;
+      const exists = bucket.find((a) => a.id === row.accountId);
+      if (exists) {
+        exists.tradeCount += row.tradeCount!;
+      } else {
+        bucket.push({
+          id: row.accountId!,
+          name,
+          tradeCount: row.tradeCount!,
+        });
+      }
     }
   }
 

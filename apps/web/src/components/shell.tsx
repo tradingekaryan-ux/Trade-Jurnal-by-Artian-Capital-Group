@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ArtianMark } from "@/components/artian-mark";
-import { PrivacyToggle } from "./privacy";
+
 import { LogoutButton, UserMenu } from "./user-menu";
 import { PoweredByLuxAlgo } from "./powered-by-luxalgo";
 import { ThemeToggle } from "./theme";
@@ -249,9 +249,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </DialogPrimitive.Close>
               </div>
               {navigation()}
-              <div className="shrink-0 border-t p-3">
-                <PrivacyToggle />
-              </div>
               {footer}
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
@@ -263,7 +260,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <ArtianMark className="hidden h-4 w-[18px] shrink-0 min-[380px]:block" />
           <span className="truncate">Trade Jurnal</span>
         </Link>
-        <PrivacyToggle compact />
         <ThemeToggle iconOnly />
         <LogoutButton iconOnly />
       </header>
@@ -302,7 +298,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="journal-sidebar-privacy shrink-0 border-t p-3">
           <div className="w-full space-y-1">
             <ThemeToggle iconOnly={sidebarCollapsed} />
-            <PrivacyToggle iconOnly={sidebarCollapsed} />
           </div>
         </div>
         {footer}

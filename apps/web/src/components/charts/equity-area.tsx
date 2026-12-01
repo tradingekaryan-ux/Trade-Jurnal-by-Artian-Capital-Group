@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { fmtMoney, fmtPercent } from "@/lib/utils";
-import { usePrivacy } from "../privacy";
+
 import { tooltipStyle, useVizTokens } from "./tokens";
 import { ChartFrame } from "./chart-frame";
 
@@ -39,8 +39,6 @@ export function EquityArea({
 }) {
   const t = useVizTokens();
   const id = useId().replace(/:/g, "");
-  const privacy = usePrivacy();
-  const privateMode = privacy && valueFormat === "money";
   const formatValue = (value: number) =>
     valueFormat === "percent" ? fmtPercent(value, 2) : fmtMoney(value, currency);
   if (!t) return <div style={{ height }} />;
@@ -52,7 +50,7 @@ export function EquityArea({
     <ChartFrame height={height}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
-          key={String(privateMode)}
+          key={String(valueFormat)}
           data={data}
           margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
         >
@@ -84,14 +82,14 @@ export function EquityArea({
             width={70}
             domain={[bottom, top === bottom ? 1 : top]}
             tickFormatter={(value: number) =>
-              privateMode ? "••••" : formatValue(value).replace(".00", "")
+formatValue(value).replace(".00", "")
             }
           />
           <ReferenceLine y={0} stroke={t.baseline} />
           <Tooltip
             contentStyle={tooltipStyle(t)}
             labelFormatter={(value) => String(value).slice(0, 10)}
-            formatter={(value) => [privateMode ? "Hidden" : formatValue(Number(value)), valueLabel]}
+            formatter={(value) => [formatValue(Number(value)), valueLabel]}
             cursor={{ stroke: t.inkMuted, strokeDasharray: "3 3" }}
           />
           <Area

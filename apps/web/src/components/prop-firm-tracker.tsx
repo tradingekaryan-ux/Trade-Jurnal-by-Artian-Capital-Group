@@ -17,7 +17,7 @@ import { Input } from "./ui/input";
 import { OptionSelect } from "./ui/option-select";
 import { DatePicker } from "./ui/date-picker";
 import { EquityArea } from "./charts/equity-area";
-import { usePrivacy } from "./privacy";
+
 import { useApi } from "@/lib/use-api";
 import { PropCashSummary, PropCashComparison } from "./prop-cash-overview";
 import { createPropDemo } from "@/lib/prop-demo";
@@ -79,7 +79,6 @@ export function PropFirmTracker() {
   const [demo, setDemo] = useState<PropData | null>(null);
   const [showBreakdowns, setShowBreakdowns] = useState(false);
   const data = demo ?? savedData;
-  const privacy = usePrivacy();
   const [tab, setTab] = useState("overview"),
     [firm, setFirm] = useState(""),
     [accountId, setAccountId] = useState(""),
@@ -95,10 +94,7 @@ export function PropFirmTracker() {
     () => setPage(0),
     [tab, firm, accountId, currency, from, to, search, showArchived, showVoided],
   );
-  useEffect(() => {
-    if (privacy) setModal(null);
-  }, [privacy]);
-  const readOnly = privacy || Boolean(demo);
+  const readOnly = Boolean(demo);
   const switchDemo = () => {
     setDemo(
       demo ? null : createPropDemo(savedData?.today ?? new Date().toISOString().slice(0, 10)),
@@ -188,7 +184,7 @@ export function PropFirmTracker() {
     )
     .sort((a, b) => a.renewalOn!.localeCompare(b.renewalOn!));
   const money = (amount: number, code = selectedCurrency) =>
-    privacy ? "••••" : code ? propMoney(amount, code) : "—";
+    code ? propMoney(amount, code) : "—";
   const name = (id: string | null) =>
     data?.accounts.find((a) => a.id === id)?.name ?? "Shared firm cost";
   const query = search.toLowerCase().trim();
@@ -393,12 +389,7 @@ export function PropFirmTracker() {
             </span>
           </div>
         )}
-        {privacy && (
-          <p className="rounded-lg border p-3 text-sm text-muted-foreground">
-            Privacy mode hides amounts, charts and financial details. Turn it off to edit records or
-            export cash data.
-          </p>
-        )}
+
         {error && !demo && (
           <p
             role="alert"
@@ -544,8 +535,7 @@ export function PropFirmTracker() {
                   </div>
                 </CardContent>
               </Card>
-            )}
-            <PropCashSummary summary={summary} currency={selectedCurrency} privacy={privacy} />
+            )}                                    <PropCashSummary summary={summary} currency={selectedCurrency} />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="text-muted-foreground">Awaiting payout</span>
@@ -577,8 +567,7 @@ export function PropFirmTracker() {
               ))}
             </div>
             {tab === "overview" ? (
-              <div className="space-y-4">
-                <PropCashComparison months={months} currency={selectedCurrency} privacy={privacy} />
+              <div className="space-y-4">                                    <PropCashComparison months={months} currency={selectedCurrency} />
                 <details
                   className="rounded-xl border bg-card"
                   open={showBreakdowns}
@@ -601,9 +590,7 @@ export function PropFirmTracker() {
                             </CardTitle>
                           </CardHeader>
                           <CardContent>
-                            {privacy ? (
-                              <Empty>Chart hidden in privacy mode.</Empty>
-                            ) : !selectedCurrency ? (
+                            {!selectedCurrency ? (
                               <Empty>Choose a currency to plot cash returns.</Empty>
                             ) : summaryCash.length ? (
                               <EquityArea
@@ -719,7 +706,7 @@ export function PropFirmTracker() {
                                     <span>{label(row.category)}</span>
                                     <span>{money(row.amount)}</span>
                                   </div>
-                                  {!privacy && (
+                                  {(
                                     <div className="mt-1 h-1.5 rounded-full bg-muted">
                                       <div
                                         className="h-full rounded-full bg-foreground/60"

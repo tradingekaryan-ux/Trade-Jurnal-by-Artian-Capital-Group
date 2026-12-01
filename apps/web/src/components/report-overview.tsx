@@ -3,7 +3,7 @@
 import type { AnalysisFilters, BucketStats } from "@luxalgo/journal-core";
 import { TimeHeatmap } from "./charts/time-heatmap";
 import { ReviewExport } from "./review-export";
-import { MonetaryValue } from "./privacy";
+
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
@@ -126,7 +126,7 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
                           {fmtPercent(bucket.winRate, 0)}
                         </TableCell>
                         <TableCell className={`tnum text-right ${pnlClass(bucket.netPnl)}`}>
-                          <MonetaryValue>{fmtMoney(bucket.netPnl, currency)}</MonetaryValue>
+{fmtMoney(bucket.netPnl, currency)}
                         </TableCell>
                       </TableRow>
                     ))}

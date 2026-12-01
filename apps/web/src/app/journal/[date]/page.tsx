@@ -7,7 +7,7 @@ import type { IntradayPoint, TradeMetrics } from "@luxalgo/journal-core";
 import { EquityArea } from "@/components/charts/equity-area";
 import { FilterBar, useFilters } from "@/components/filter-bar";
 import { Pnl } from "@/components/pnl";
-import { MonetaryValue } from "@/components/privacy";
+
 import { VoiceNote } from "@/components/voice-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,12 +83,8 @@ function JournalDay({ date }: { date: string }) {
                 <Stat label="Winrate">{fmtPercent(m.winRate)}</Stat>
                 <Stat label="Winners">{m.wins}</Stat>
                 <Stat label="Losers">{m.losses}</Stat>
-                <Stat label="Gross">
-                  <MonetaryValue>{fmtMoney(m.grossPnl)}</MonetaryValue>
-                </Stat>
-                <Stat label="Fees">
-                  <MonetaryValue>{fmtMoney(m.fees)}</MonetaryValue>
-                </Stat>
+                <Stat label="Gross">{fmtMoney(m.grossPnl)}</Stat>
+                <Stat label="Fees">{fmtMoney(m.fees)}</Stat>
                 <Stat label="Volume">{fmtNumber(m.totalVolume, 0)}</Stat>
                 <Stat label="Profit factor">
                   {m.profitFactorIsInfinite
@@ -98,9 +94,7 @@ function JournalDay({ date }: { date: string }) {
                       : fmtNumber(m.profitFactor)}
                 </Stat>
                 <Stat label="Expectancy">
-                  <MonetaryValue>
-                    {m.expectancy === null ? "–" : fmtMoney(m.expectancy)}
-                  </MonetaryValue>
+                  {m.expectancy === null ? "–" : fmtMoney(m.expectancy)}
                 </Stat>
               </CardContent>
             </Card>
@@ -161,11 +155,11 @@ function JournalDay({ date }: { date: string }) {
                     <span className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
                       <span className="tnum text-xs text-muted-foreground">
                         {fmtNumber(trade.quantity, 4)} @{" "}
-                        <MonetaryValue>{fmtNumber(trade.avgEntry)}</MonetaryValue>
+{fmtNumber(trade.avgEntry)}
                         {trade.avgExit !== null && (
                           <>
                             {" "}
-                            → <MonetaryValue>{fmtNumber(trade.avgExit)}</MonetaryValue>
+→ {fmtNumber(trade.avgExit)}
                           </>
                         )}
                       </span>

@@ -36,6 +36,10 @@ const parseInput = (body: Record<string, unknown>): JournalInput => {
   const spec = instrumentFor(body.symbol);
   requireValue(Boolean(spec), "Instrument tidak dikenal. Pilih dari katalog ticker standar.");
   requireValue(isResultMode(body.resultMode), "Choose a result mode.");
+  requireValue(
+    typeof body.accountId === "string" && body.accountId.length > 0,
+    "Pilih jurnal / akun terlebih dahulu sebelum menyimpan trade.",
+  );
   const lot = numberField(body.size ?? body.lot, "Size", true)!;
   const entry = numberField(body.entry, "Entry", true)!;
   requireValue(lot > 0, "Size must be greater than zero.");
@@ -99,9 +103,17 @@ export const GET = handler(async (request: Request) => {
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean);
-  const rows = modes?.length
-    ? await sql`select * from cfd_trades where owner_id = ${user!.id} and mode = any(${modes}::text[]) order by opened_at desc`
-    : await sql`select * from cfd_trades where owner_id = ${user!.id} order by opened_at desc`;
+  const accountId = new URL(request.url).searchParams.get("accountId");
+  let rows;
+  if (accountId && modes?.length) {
+    rows = await sql`select * from cfd_trades where owner_id = ${user!.id} and account_id = ${accountId} and mode = any(${modes}::text[]) order by opened_at desc`;
+  } else if (accountId) {
+    rows = await sql`select * from cfd_trades where owner_id = ${user!.id} and account_id = ${accountId} order by opened_at desc`;
+  } else if (modes?.length) {
+    rows = await sql`select * from cfd_trades where owner_id = ${user!.id} and mode = any(${modes}::text[]) order by opened_at desc`;
+  } else {
+    rows = await sql`select * from cfd_trades where owner_id = ${user!.id} order by opened_at desc`;
+  }
   // The client expects camelCase; DB columns are snake_case.
   return ok({
     trades: rows.map((row) => ({

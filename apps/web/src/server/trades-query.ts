@@ -72,6 +72,23 @@ export const rowToTrade = (row: TradeRow, config = context()): AnnotatedTrade =>
 };
 
 /**
+ * Map frontend asset class filter to database asset_class values.
+ * Frontend uses: "cfd", "futures", "crypto", "stock"
+ * Database stores instrument categories (forex, commodity, indice, futures,
+ * crypto-spot, crypto-perp, stock) plus legacy values (cfd, crypto, equity).
+ */
+function getAssetClassFilter(assetClass?: string): string[] | undefined {
+  if (!assetClass) return undefined;
+  const map: Record<string, string[]> = {
+    cfd: ["cfd", "forex", "commodity", "indice"], // CFD includes forex, commodities, indices
+    futures: ["futures"],
+    crypto: ["crypto", "crypto-spot", "crypto-perp"], // Crypto includes spot and perpetual
+    stock: ["stock", "equity"], // Stock includes equity
+  };
+  return map[assetClass] ?? [assetClass];
+}
+
+/**
  * Narrow indexed identity fields before decoding rows. The core predicate
  * remains authoritative for timezone, risk and breakeven semantics.
  */
@@ -83,6 +100,7 @@ export const queryTrades = (
     ?.split(",")
     .map((id) => id.trim())
     .filter(Boolean);
+  const assetClassFilter = getAssetClassFilter(effective.assetClass);
   const all = db
     .select()
     .from(trades)
@@ -93,7 +111,9 @@ export const queryTrades = (
         effective.direction
           ? eq(trades.direction, effective.direction as "long" | "short")
           : undefined,
-        effective.assetClass ? eq(trades.assetClass, effective.assetClass) : undefined,
+        assetClassFilter?.length
+          ? inArray(trades.assetClass, assetClassFilter)
+          : undefined,
       ),
     )
     .orderBy(asc(trades.openedAt))

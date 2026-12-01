@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RichEditor, Markdown } from "@/components/rich-editor";
 import { Attachments } from "@/components/attachments";
 import { ReviewExport } from "@/components/review-export";
-import { MonetaryValue, MonetaryField } from "@/components/privacy";
+
 import { useApi, postJson } from "@/lib/use-api";
 interface Missed {
   id: string;
@@ -89,15 +89,13 @@ function Missed() {
     type = "text",
   ) => (
     <Field label={label}>
-      <MonetaryField sensitive={type === "number"}>
-        <input
-          className={fieldClass}
-          type={type}
-          step={type === "number" ? "any" : undefined}
-          value={draft[key]}
-          onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-        />
-      </MonetaryField>
+      <input
+        className={fieldClass}
+        type={type}
+        step={type === "number" ? "any" : undefined}
+        value={draft[key]}
+        onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+      />
     </Field>
   );
   return (
@@ -182,7 +180,7 @@ function Missed() {
                   ].map(([label, value]) => (
                     <span key={label}>
                       <span className="text-muted-foreground">{label}: </span>
-                      <MonetaryValue>{value ?? "-"}</MonetaryValue>
+                      {value ?? "-"}
                     </span>
                   ))}
                 </div>

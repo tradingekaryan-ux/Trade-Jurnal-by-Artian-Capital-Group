@@ -19,7 +19,7 @@ import {
   type TradeYAxis,
 } from "@/lib/trade-explorer";
 import { fmtMoney } from "@/lib/utils";
-import { usePrivacy } from "../privacy";
+
 import { ChartFrame } from "./chart-frame";
 import { tooltipStyle, useVizTokens } from "./tokens";
 
@@ -39,7 +39,6 @@ export function TradeScatter({
   onSelect: (point: PlottedTrade) => void;
 }) {
   const tokens = useVizTokens();
-  const privateMode = usePrivacy();
   const groups = useMemo(
     () => [
       points.filter((p) => (p.netPnl ?? 0) > 0),
@@ -53,14 +52,12 @@ export function TradeScatter({
     [timeZone],
   );
   const yLabel = (n: number) =>
-    y === "realizedR" ? `${n.toFixed(2)}R` : privateMode ? "••••" : fmtMoney(n, currency);
+    y === "realizedR" ? `${n.toFixed(2)}R` : fmtMoney(n, currency);
   const xLabel = (n: number) =>
     x === "entryMinute"
       ? clockLabel(n)
       : x === "mae" || x === "mfe"
-        ? privateMode
-          ? "••••"
-          : fmtMoney(n, currency)
+        ? fmtMoney(n, currency)
         : n.toLocaleString(undefined, { maximumFractionDigits: 1, notation: "compact" });
   if (!tokens) return <div className="h-80" />;
   return (

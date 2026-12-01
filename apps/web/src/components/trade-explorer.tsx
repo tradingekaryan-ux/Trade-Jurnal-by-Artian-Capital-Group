@@ -13,7 +13,7 @@ import {
 } from "@/lib/trade-explorer";
 import { useApi } from "@/lib/use-api";
 import { ReportMarketEstimates } from "./report-market-estimates";
-import { MonetaryValue } from "./privacy";
+
 import { fmtMoney } from "@/lib/utils";
 import { Pnl } from "./pnl";
 import { Button } from "./ui/button";
@@ -85,7 +85,7 @@ export function TradeExplorer({ query }: { query: string }) {
         : `Estimated ${y.toUpperCase()} (${currency})`;
   const value = (point: PlottedTrade) =>
     y === "mae" || y === "mfe" ? (
-      <MonetaryValue>{fmtMoney(point.y, currency)}</MonetaryValue>
+      fmtMoney(point.y, currency)
     ) : y === "netPnl" ? (
       <Pnl value={point.y} currency={currency} />
     ) : (
@@ -96,7 +96,7 @@ export function TradeExplorer({ query }: { query: string }) {
     );
   const xValue = (point: PlottedTrade) =>
     x === "mae" || x === "mfe" ? (
-      <MonetaryValue>{fmtMoney(point.x, currency)}</MonetaryValue>
+      fmtMoney(point.x, currency)
     ) : x === "entryMinute" ? (
       clockLabel(point.x)
     ) : (

@@ -1,7 +1,7 @@
 "use client";
 import { useApi } from "@/lib/use-api";
 import { useFilters } from "@/components/filter-bar";
-import { MonetaryValue } from "./privacy";
+
 import type { GroupSummary } from "@luxalgo/journal-core";
 interface Adherence {
   id: string;
@@ -57,10 +57,9 @@ export function AdherenceReport({ bookId }: { bookId: string }) {
               </p>
               {b.currencies.length <= 1 && (
                 <p className={s.netPnl >= 0 ? "text-profit" : "text-loss"}>
-                  <MonetaryValue>
                     {s.netPnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}{" "}
                     {b.currencies[0] ?? ""}
-                  </MonetaryValue>
+
                 </p>
               )}
             </div>
@@ -85,8 +84,8 @@ export function AdherenceReport({ bookId }: { bookId: string }) {
               </p>
               {b.currencies.length <= 1 && (
                 <p>
-                  Net P&L: <MonetaryValue>{r.followed.netPnl.toFixed(2)}</MonetaryValue> followed /{" "}
-                  <MonetaryValue>{r.broken.netPnl.toFixed(2)}</MonetaryValue> broken{" "}
+Net P&L: {r.followed.netPnl.toFixed(2)} followed /{" "}
+{r.broken.netPnl.toFixed(2)} broken{" "}
                   {b.currencies[0] ?? ""}
                 </p>
               )}

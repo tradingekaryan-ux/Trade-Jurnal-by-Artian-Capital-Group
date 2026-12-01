@@ -27,7 +27,13 @@ export const POST = handler(async (request: Request) => {
   const images: AiImage[] = [];
   for (const attachment of attachments) {
     try {
-      const response = await fetch(String(attachment.url), {
+      const url = String(attachment.url);
+      // Prevent SSRF: only allow URLs from trusted image hosts.
+      const parsed = new URL(url);
+      if (!parsed.protocol.startsWith("https") ||
+          !/^(?:[\w-]+\.)*imgdb\.io$/i.test(parsed.hostname))
+        continue;
+      const response = await fetch(url, {
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) continue;

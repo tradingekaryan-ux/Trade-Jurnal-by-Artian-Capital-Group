@@ -4,7 +4,7 @@ import { Download, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { exportPdf, exportPng, type ReviewDocument } from "@/lib/export-review";
-import { usePrivacy } from "./privacy";
+
 interface Preview {
   url: string;
   filename: string;
@@ -17,8 +17,7 @@ export function ReviewExport({
   document: ReviewDocument;
   containsFinancialData?: boolean;
 }) {
-  const privateMode = usePrivacy();
-  const concealed = privateMode && containsFinancialData;
+  const concealed = false;
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [files, setFiles] = useState<Preview[]>([]),
@@ -76,11 +75,6 @@ export function ReviewExport({
           Export PNG
         </Button>
       </div>
-      {concealed && (
-        <p className="text-xs text-muted-foreground">
-          Turn off privacy mode to export financial figures.
-        </p>
-      )}
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}

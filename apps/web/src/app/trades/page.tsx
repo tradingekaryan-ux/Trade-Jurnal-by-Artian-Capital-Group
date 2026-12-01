@@ -17,7 +17,7 @@ import { ArrowUpDown, Check, Columns3, Download, Tag, Trash2 } from "lucide-reac
 import { dayKeyOf, netReturnOnEntry, type TradeMetrics } from "@luxalgo/journal-core";
 import { FilterBar, useFilters } from "@/components/filter-bar";
 import { Pnl } from "@/components/pnl";
-import { MonetaryValue } from "@/components/privacy";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,9 +157,7 @@ function Trades() {
         accessorKey: "avgEntry",
         header: "Entry",
         cell: ({ getValue }) => (
-          <span className="tnum">
-            <MonetaryValue>{fmtNumber(getValue<number>())}</MonetaryValue>
-          </span>
+          <span className="tnum">{fmtNumber(getValue<number>())}</span>
         ),
       },
       {
@@ -168,9 +166,7 @@ function Trades() {
         header: "Exit",
         cell: ({ getValue }) => (
           <span className="tnum">
-            <MonetaryValue>
-              {getValue<number | null>() === null ? "–" : fmtNumber(getValue<number>()!)}
-            </MonetaryValue>
+            {getValue<number | null>() === null ? "–" : fmtNumber(getValue<number>()!)}
           </span>
         ),
       },
@@ -196,9 +192,7 @@ function Trades() {
         accessorKey: "fees",
         header: "Fees",
         cell: ({ getValue }) => (
-          <span className="tnum text-muted-foreground">
-            <MonetaryValue>{fmtMoney(getValue<number>())}</MonetaryValue>
-          </span>
+          <span className="tnum text-muted-foreground">{fmtMoney(getValue<number>())}</span>
         ),
       },
       {

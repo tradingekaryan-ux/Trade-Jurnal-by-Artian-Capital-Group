@@ -1,5 +1,4 @@
 import { cn, fmtMoney, pnlClass } from "@/lib/utils";
-import { MonetaryValue } from "./privacy";
 
 /** Signed P&L text — the sign carries polarity; color only reinforces it. */
 export function Pnl({
@@ -13,7 +12,7 @@ export function Pnl({
 }) {
   return (
     <span className={cn("tnum", pnlClass(value), className)}>
-      <MonetaryValue>{fmtMoney(value, currency)}</MonetaryValue>
+      {fmtMoney(value, currency)}
     </span>
   );
 }

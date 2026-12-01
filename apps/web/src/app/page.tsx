@@ -34,7 +34,7 @@ import {
 import { FilterBar, useFilters } from "@/components/filter-bar";
 import { QuoteSlideshow } from "@/components/quote-slideshow";
 import { DashboardLayout } from "@/components/dashboard-layout";
-import { MonetaryValue } from "@/components/privacy";
+
 import { Pnl } from "@/components/pnl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -254,15 +254,13 @@ function DashboardContent({
                       )}
                     >
                       {weekDelta >= 0 ? "▲" : "▼"}{" "}
-                      <MonetaryValue>
-                        {fmtMoney(Math.abs(weekDelta), currency).replace("+", "")}
-                      </MonetaryValue>{" "}
+                      {fmtMoney(Math.abs(weekDelta), currency).replace("+", "")}{" "}
                       vs prior 7d
                     </div>
                   )}
                   <div className="mt-1 text-xs text-muted-foreground">
                     {m.closedTrades} closed trades ·{" "}
-                    <MonetaryValue>{fmtMoney(m.fees, currency)}</MonetaryValue> fees
+                    {fmtMoney(m.fees, currency)} fees
                   </div>
                 </CardContent>
               </Card>
@@ -373,7 +371,7 @@ function DashboardContent({
                       {m.avgWin === null ? (
                         "–"
                       ) : (
-                        <MonetaryValue>{fmtMoney(m.avgWin, currency)}</MonetaryValue>
+                        fmtMoney(m.avgWin, currency)
                       )}
                     </span>
                     {" avg win · "}
@@ -381,7 +379,7 @@ function DashboardContent({
                       {m.avgLoss === null ? (
                         "–"
                       ) : (
-                        <MonetaryValue>{fmtMoney(-m.avgLoss, currency)}</MonetaryValue>
+                        fmtMoney(-m.avgLoss, currency)
                       )}
                     </span>
                     {" avg loss"}
@@ -583,9 +581,7 @@ function DashboardContent({
                           </span>
                           <span className="tnum text-xs text-muted-foreground">
                             {fmtNumber(position.quantity, 4)} @{" "}
-                            <MonetaryValue>
-                              {fmtNumber(position.avgEntry)} {position.currency}
-                            </MonetaryValue>
+                            {fmtNumber(position.avgEntry)} {position.currency}
                           </span>
                         </div>
                       ))}
@@ -608,8 +604,7 @@ function DashboardContent({
                   hint="Largest peak-to-trough drop of the cumulative P&L curve."
                 />
                 <CardContent>
-                  <div className="text-xl font-semibold tnum text-loss">
-                    <MonetaryValue>{fmtMoney(-m.maxDrawdown, currency)}</MonetaryValue>
+                  <div className="text-xl font-semibold tnum text-loss">{fmtMoney(-m.maxDrawdown, currency)}
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     {m.maxDrawdownPct === null

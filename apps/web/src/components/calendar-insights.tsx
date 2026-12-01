@@ -11,7 +11,7 @@ import { cn, fmtMoney, fmtPercent } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { HelpHint, HoverHint } from "./ui/tooltip";
 import { Pnl } from "./pnl";
-import { usePrivacy } from "./privacy";
+
 // Keep the calendar and summaries usable before the plotting bundle loads.
 const CalendarDailyChart = dynamic(
   () => import("./charts/calendar-daily-chart").then((module) => module.CalendarDailyChart),
@@ -62,7 +62,6 @@ export function CalendarPerformance({ data, query }: { data: CalendarResponse; q
   const { insights: i, scope, timeZone, currencies } = data;
   const currency = currencies[0] ?? "USD";
   const mixed = currencies.length > 1;
-  const privateMode = usePrivacy();
   const router = useRouter();
   const [weekday, setWeekday] = useState<number | null>(null);
   const href = (date?: string) => calendarTradeHref(query, scope, date);
@@ -315,14 +314,14 @@ export function CalendarPerformance({ data, query }: { data: CalendarResponse; q
                         <HoverHint
                           key={day.index}
                           heading={day.label}
-                          content={`${day.days.length} trading days · ${day.trades} closed trades · ${privateMode ? "P&L hidden" : fmtMoney(day.netPnl, currency)}`}
+                          content={`${day.days.length} trading days · ${day.trades} closed trades · ${fmtMoney(day.netPnl, currency)}`}
                         >
                           <button
                             type="button"
                             disabled={!day.trades}
                             onClick={() => setWeekday(weekday === day.index ? null : day.index)}
                             aria-pressed={weekday === day.index}
-                            aria-label={`${day.label}: ${day.trades} trades${privateMode ? "" : `, ${fmtMoney(day.netPnl, currency)}`}. Inspect closing days.`}
+                            aria-label={`${day.label}: ${day.trades} trades, ${fmtMoney(day.netPnl, currency)}. Inspect closing days.`}
                             className={cn(
                               "grid w-full grid-cols-[2rem_minmax(0,1fr)_5.75rem] items-center gap-2 rounded-md px-2 py-2 text-left text-xs outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 disabled:hover:bg-transparent",
                               weekday === day.index && "bg-accent",

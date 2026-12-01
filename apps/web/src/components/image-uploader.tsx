@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { showLoading, showSuccess, showError } from "@/components/action-popup";
 
 interface ImageMeta {
   id: string;
@@ -41,6 +42,7 @@ export function ImageUploader({
 
   const upload = async (files: FileList | null) => {
     if (!id || !files?.length) return;
+    showLoading("Mengunggah gambar...");
     setBusy(true);
     setError("");
     try {
@@ -55,8 +57,10 @@ export function ImageUploader({
           throw new Error(body.error ?? "Gagal mengunggah gambar.");
         }
       }
+      showSuccess("Gambar terunggah.", "Berhasil");
       load();
     } catch (cause) {
+      showError(cause instanceof Error ? cause.message : "Gagal mengunggah gambar.", "Gagal");
       setError(cause instanceof Error ? cause.message : "Gagal mengunggah gambar.");
     } finally {
       setBusy(false);
@@ -65,8 +69,14 @@ export function ImageUploader({
   };
 
   const remove = async (imageId: string) => {
-    await fetch(`/api/attachments/${encodeURIComponent(imageId)}`, { method: "DELETE" });
-    load();
+    showLoading("Menghapus gambar...");
+    try {
+      await fetch(`/api/attachments/${encodeURIComponent(imageId)}`, { method: "DELETE" });
+      showSuccess("Gambar dihapus.", "Berhasil");
+      load();
+    } catch (cause) {
+      showError(cause instanceof Error ? cause.message : "Gagal menghapus gambar.", "Gagal");
+    }
   };
 
   return (

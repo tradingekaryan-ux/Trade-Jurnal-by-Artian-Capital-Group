@@ -3,6 +3,7 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { acquireJson } from "./api-request";
 import { useToast } from "@/components/ui/toast";
+import { showLoading, showSuccess, showError } from "@/components/action-popup";
 
 export interface ApiState<T> {
   data: T | null;
@@ -57,16 +58,6 @@ export const useApi = <T>(url: string | null): ApiState<T> => {
     };
   }, [url, tick]);
 
-  // Saat privacy mode di-toggle (OFF→ON atau sebaliknya), segera refetch semua
-  // data agar angka P&L, trade, dan lainnya langsung disembunyikan/tampilkan
-  // tanpa harus merefresh halaman.
-  useEffect(() => {
-    if (!url) return;
-    const onPrivacyToggle = () => setTick((v) => v + 1);
-    window.addEventListener("privacy-toggled", onPrivacyToggle);
-    return () => window.removeEventListener("privacy-toggled", onPrivacyToggle);
-  }, [url]);
-
   const refresh = useCallback(() => setTick((value) => value + 1), []);
   const current = dataUrl === url;
   return {
@@ -81,14 +72,22 @@ export const postJson = async <T = unknown>(
   url: string,
   body: unknown,
   method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
+  options?: { successTitle?: string; errorTitle?: string; title?: string },
 ): Promise<T> => {
+  const title = options?.title ?? "Memproses...";
+  showLoading(title);
   const response = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status})`);
+  if (!response.ok) {
+    const errorMsg = data.error ?? `Request failed (${response.status})`;
+    showError(errorMsg, options?.errorTitle);
+    throw new Error(errorMsg);
+  }
+  showSuccess(undefined, options?.successTitle);
   return data;
 };
 
@@ -128,7 +127,11 @@ export function useMutation({
   ): Promise<unknown> => {
     setLoading(true);
     try {
-      const data = await postJson(url, body, method);
+      const data = await postJson(url, body, method, {
+        title: opts?.successTitle ?? successTitle ?? "Memproses...",
+        successTitle: opts?.successTitle ?? successTitle ?? "Berhasil disimpan.",
+        errorTitle: opts?.errorTitle ?? errorTitle ?? "Gagal menyimpan data.",
+      });
       if (onSuccess) onSuccess(data);
       show({
         title: opts?.successTitle ?? successTitle ?? "Berhasil disimpan.",

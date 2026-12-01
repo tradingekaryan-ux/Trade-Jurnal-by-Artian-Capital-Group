@@ -1,7 +1,7 @@
 "use client";
 import { OptionSelect } from "@/components/ui/option-select";
 
-import { MonetaryField } from "./privacy";
+
 import { useEffect, useState } from "react";
 import { useApi, postJson } from "@/lib/use-api";
 import {
@@ -60,7 +60,6 @@ export function JournalDefaultSettings() {
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Breakeven range (±)">
-            <MonetaryField sensitive={draft.breakevenMode === "money"}>
               <input
                 type="number"
                 step="any"
@@ -69,7 +68,6 @@ export function JournalDefaultSettings() {
                 value={draft.breakeven}
                 onChange={(e) => setDraft({ ...draft, breakeven: Number(e.target.value) })}
               />
-            </MonetaryField>
           </Field>
           <Field label="Range unit">
             <OptionSelect
@@ -106,7 +104,6 @@ export function JournalDefaultSettings() {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {matchFields(r, update)}
                   <Field label="Fee amount">
-                    <MonetaryField>
                       <input
                         type="number"
                         min="0"
@@ -115,7 +112,6 @@ export function JournalDefaultSettings() {
                         value={r.amount}
                         onChange={(e) => update({ ...r, amount: Number(e.target.value) })}
                       />
-                    </MonetaryField>
                   </Field>
                   <Field label="Charge per">
                     <OptionSelect
@@ -179,7 +175,6 @@ export function JournalDefaultSettings() {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {matchFields(r, update)}
                   <Field label="Stop distance">
-                    <MonetaryField sensitive={r.mode === "price"}>
                       <input
                         type="number"
                         min="0.000001"
@@ -188,10 +183,8 @@ export function JournalDefaultSettings() {
                         value={r.stop}
                         onChange={(e) => update({ ...r, stop: Number(e.target.value) })}
                       />
-                    </MonetaryField>
                   </Field>
                   <Field label="Target distance">
-                    <MonetaryField sensitive={r.mode === "price"}>
                       <input
                         type="number"
                         min="0.000001"
@@ -200,7 +193,6 @@ export function JournalDefaultSettings() {
                         value={r.target}
                         onChange={(e) => update({ ...r, target: Number(e.target.value) })}
                       />
-                    </MonetaryField>
                   </Field>
                   <Field label="Distance unit">
                     <OptionSelect

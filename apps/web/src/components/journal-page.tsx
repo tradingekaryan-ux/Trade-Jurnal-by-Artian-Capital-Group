@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
 import { ImageUploader } from "@/components/image-uploader";
@@ -20,7 +21,8 @@ import {
   type ResultMode,
   type TradFiCategory,
 } from "@/lib/cfd";
-import { postJson, useMutation } from "@/lib/use-api";
+import { postJson, useMutation, useApi } from "@/lib/use-api";
+import { showLoading, showSuccess, showError } from "@/components/action-popup";
 import { fmtNumber } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 
@@ -48,6 +50,13 @@ interface JournalTrade {
   closedAt: string | null;
 }
 
+interface AccountOption {
+  id: string;
+  name: string;
+  broker: string;
+  archivedAt: string | null;
+}
+
 export interface JournalPageProps {
   title: string;
   description: string;
@@ -70,6 +79,7 @@ type FormState = {
   leverage: string;
   usdPerPip: string;
   openedAt: string;
+  accountId: string;
 };
 
 const nowLocal = () => {
@@ -106,8 +116,14 @@ export function JournalPage({
       leverage: "1",
       usdPerPip: "",
       openedAt: nowLocal(),
+      accountId: "",
     };
   });
+  const { data: accountsData, refresh: refreshAccounts } = useApi<{ accounts: AccountOption[] }>(
+    "/api/accounts?summary=1",
+  );
+  const params = useSearchParams();
+  const selectedAccount = params.get("accounts")?.split(",").filter(Boolean) ?? ["all"];
   const [trades, setTrades] = useState<JournalTrade[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -119,12 +135,19 @@ export function JournalPage({
   const [aiElapsed, setAiElapsed] = useState(0);
 
   const load = () => {
-    fetch(`/api/cfd-journal?mode=${modes.join(",")}`)
+    const accountId =
+      selectedAccount.includes("all") || selectedAccount.length > 1
+        ? undefined
+        : selectedAccount[0];
+    const url = accountId
+      ? `/api/cfd-journal?mode=${modes.join(",")}&accountId=${accountId}`
+      : `/api/cfd-journal?mode=${modes.join(",")}`;
+    fetch(url)
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((body: { trades: JournalTrade[] }) => setTrades(body.trades))
       .catch(() => setError("Gagal memuat jurnal."));
   };
-  useEffect(load, [modes.join(",")]);
+  useEffect(load, [modes.join(","), selectedAccount.join(",")]);
 
   const saveTrade = useMutation({
     url: "/api/cfd-journal",
@@ -198,6 +221,10 @@ export function JournalPage({
   const save = async () => {
     setError("");
     setMessage("");
+    if (!form.accountId) {
+      setError("Pilih jurnal / akun terlebih dahulu sebelum menyimpan trade.");
+      return;
+    }
     try {
       await saveTrade.mutate({
         ...form,
@@ -210,14 +237,24 @@ export function JournalPage({
         leverage: form.mode === "crypto-perp" ? num(form.leverage) : undefined,
         usdPerPip: form.mode === "cfd" ? num(form.usdPerPip) : undefined,
         openedAt: form.openedAt ? new Date(form.openedAt).toISOString() : new Date().toISOString(),
+        accountId: form.accountId,
       });
-      for (const file of files) {
-        const formImage = new FormData();
-        formImage.set("type", "cfd-trade");
-        formImage.set("id", savedId!);
-        formImage.set("file", file);
-        const response = await fetch("/api/attachments", { method: "POST", body: formImage });
-        if (!response.ok) throw new Error("Gagal mengunggah gambar.");
+      if (files.length > 0) {
+        showLoading("Mengunggah gambar...");
+        try {
+          for (const file of files) {
+            const formImage = new FormData();
+            formImage.set("type", "cfd-trade");
+            formImage.set("id", savedId!);
+            formImage.set("file", file);
+            const response = await fetch("/api/attachments", { method: "POST", body: formImage });
+            if (!response.ok) throw new Error("Gagal mengunggah gambar.");
+          }
+          showSuccess("Gambar terunggah.", "Berhasil");
+        } catch (cause) {
+          showError(cause instanceof Error ? cause.message : "Gagal mengunggah gambar.", "Gagal");
+          throw cause;
+        }
       }
       setFiles([]);
     } catch (cause) {
@@ -411,6 +448,24 @@ export function JournalPage({
                         </OptionSelect>
                       </div>
                       <div className="execution-field">
+                        <label htmlFor="journal-account">Akun / Jurnal</label>
+                        <OptionSelect
+                          id="journal-account"
+                          value={form.accountId}
+                          onValueChange={(value) => set("accountId", value)}
+                        >
+                          <option value="">— Pilih jurnal —</option>
+                          {(accountsData?.accounts ?? [])
+                            .filter((a) => a.broker !== "demo")
+                            .map((account) => (
+                              <option key={account.id} value={account.id}>
+                                {account.name}
+                                {account.archivedAt ? " (archived)" : ""}
+                              </option>
+                            ))}
+                        </OptionSelect>
+                      </div>
+                      <div className="execution-field">
                         <label htmlFor="journal-opened">Waktu buka</label>
                         <Input
                           id="journal-opened"
@@ -588,7 +643,7 @@ export function JournalPage({
                           : ""
                     }`}
                   >
-                    {(preview.pnl ?? 0) >= 0 ? "+" : "−"}${fmtNumber(Math.abs(preview.pnl ?? 0), 2)}
+{(preview.pnl ?? 0) >= 0 ? "+" : "−"}${fmtNumber(Math.abs(preview.pnl ?? 0), 2)}
                   </div>
                   <div className="execution-metric">
                     <span>Status</span>
@@ -637,7 +692,7 @@ export function JournalPage({
                   type="button"
                   className="execution-submit"
                   onClick={save}
-                  disabled={saveTrade.loading || !form.entry || !form.lot}
+                  disabled={saveTrade.loading || !form.entry || !form.lot || !form.accountId}
                 >
                   {saveTrade.loading ? "MENGIRIM ORDER…" : "KIRIM ORDER · SIMPAN TRADE"}
                 </button>

@@ -412,16 +412,7 @@ export default function AdminPage() {
   const adminDelete = async (userId: string, memberName: string, resource: string, id?: string) => {
     try {
       setError(null);
-      await fetch("/api/admin/member-delete", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, resource, id }),
-      }).then(async (r) => {
-        if (!r.ok) {
-          const json = (await r.json()) as { error?: string };
-          throw new Error(json.error ?? "Gagal menghapus.");
-        }
-      });
+      await postJson("/api/admin/member-delete", { userId, resource, id }, "DELETE");
       showToast({ title: `Data ${resource} ${memberName} dihapus.`, variant: "success" });
       // Reload detail
       const body = await fetch(`/api/admin/member-data?userId=${encodeURIComponent(userId)}`).then(

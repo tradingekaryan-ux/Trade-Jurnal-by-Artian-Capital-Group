@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Shell } from "@/components/shell";
-import { PrivacyProvider } from "@/components/privacy";
 import { FloatingDiscord } from "@/components/floating-discord";
 import { ToastProvider } from "@/components/ui/toast";
+import { ActionPopup } from "@/components/action-popup";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -30,12 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TooltipProvider delayDuration={350} skipDelayDuration={150}>
           <Suspense>
             <ThemeProvider>
-              <PrivacyProvider>
-                <ToastProvider>
-                  <Shell>{children}</Shell>
-                  <FloatingDiscord />
-                </ToastProvider>
-              </PrivacyProvider>
+              <ToastProvider>
+                <Shell>{children}</Shell>
+                <FloatingDiscord />
+                <ActionPopup />
+              </ToastProvider>
             </ThemeProvider>
           </Suspense>
         </TooltipProvider>

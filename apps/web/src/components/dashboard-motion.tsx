@@ -94,7 +94,7 @@ export function useDashboardGridMotion(visible: string[], ready: boolean) {
     let enterIndex = 0;
     let exitIndex = 0;
 
-    // Retiring cards keep their real React contents (including charts and privacy
+    // Retiring cards keep their real React contents (including charts
     // updates), but no longer occupy a grid cell or accept focus/drag interactions.
     for (const card of cards) {
       const id = card.dataset.dashboardCard!;

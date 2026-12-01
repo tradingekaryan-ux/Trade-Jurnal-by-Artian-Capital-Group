@@ -16,7 +16,7 @@ import { ReviewExport } from "@/components/review-export";
 import { AskJournal } from "@/components/ask-journal";
 import { AiPerformanceCard } from "@/components/ai-performance-card";
 import { ReportOverview } from "@/components/report-overview";
-import { MonetaryValue, usePrivacy } from "@/components/privacy";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -77,7 +77,7 @@ function Summary({ data }: { data: Analysis }) {
           <div key={label}>
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className="mt-1 break-words text-base font-semibold tabular-nums sm:text-lg">
-              {label === "Net P&L" ? <MonetaryValue>{value}</MonetaryValue> : value}
+              {label === "Net P&L" ? value : value}
             </p>
           </div>
         ))}
@@ -114,7 +114,7 @@ const labels = (data: Analysis, key: string) =>
   data.playbooks.find((p) => p.id === key)?.name ?? key;
 function GroupLabel({ dimension, children }: { dimension: Dimension; children: string }) {
   return dimension === "entryPrice" || dimension === "exitPrice" ? (
-    <MonetaryValue>{children}</MonetaryValue>
+    children
   ) : (
     children
   );
@@ -184,7 +184,7 @@ function Breakdown({
                           }}
                           tabIndex={0}
                         >
-                          {g ? <MonetaryValue>{number(g.netPnl)}</MonetaryValue> : "-"}
+                          {g ? number(g.netPnl) : "-"}
                         </td>
                       </HoverHint>
                     );
@@ -237,8 +237,7 @@ function Breakdown({
                 <td className="px-3">{percent(g.winRate)}</td>
                 <td
                   className={`whitespace-nowrap px-3 tabular-nums ${g.netPnl >= 0 ? "text-profit" : "text-loss"}`}
-                >
-                  <MonetaryValue>{money(g.netPnl, data.currencies[0] ?? "USD")}</MonetaryValue>
+                >{money(g.netPnl, data.currencies[0] ?? "USD")}
                 </td>
                 <td className="px-3">{number(g.volume)}</td>
                 <td className="px-3">{number(g.avgPlannedR)}</td>
@@ -404,7 +403,6 @@ function Reports() {
   );
 }
 function Comparison({ initial }: { initial: AnalysisFilters }) {
-  const privateMode = usePrivacy();
   const [a, setA] = useState<AnalysisFilters>({ ...initial, direction: "long" }),
     [b, setB] = useState<AnalysisFilters>({ ...initial, direction: "short" }),
     [nameA, setNameA] = useState("Long trades"),
@@ -463,7 +461,6 @@ function Comparison({ initial }: { initial: AnalysisFilters }) {
                   group.filters,
                   group.result.data?.accounts,
                   group.result.data?.playbooks,
-                  privateMode,
                 )}
               </p>
             </CardHeader>
@@ -487,12 +484,10 @@ function Comparison({ initial }: { initial: AnalysisFilters }) {
             <p className="text-sm">
               {nameB} minus {nameA}:{" "}
               <strong>
-                <MonetaryValue>
-                  {money(
-                    bb.data.summary.netPnl - aa.data.summary.netPnl,
-                    [...currencies][0] ?? "USD",
-                  )}
-                </MonetaryValue>
+                {money(
+                  bb.data.summary.netPnl - aa.data.summary.netPnl,
+                  [...currencies][0] ?? "USD",
+                )}
               </strong>{" "}
               net P&L · {number(bb.data.summary.trades - aa.data.summary.trades)} trades
             </p>

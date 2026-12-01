@@ -86,18 +86,19 @@ export async function ensureRestored(userId: string): Promise<void> {
       const records = payload[table];
       if (!Array.isArray(records) || records.length === 0) continue;
       const columns = Object.keys(records[0]!);
-      const quoted = columns.map((c) => `"${c}"`).join(",");
-      const placeholders = columns.map(() => "?").join(",");
-      const insert = client.prepare(
-        `insert or replace into ${table} (${quoted}) values (${placeholders})`,
-      );
-      for (const record of records) {
-        try {
-          insert.run(...columns.map((c) => record[c] ?? null));
-        } catch {
-          // A row that no longer fits the current schema is ignored.
-        }
-      }
+  if (columns.length === 0) continue;
+  const quoted = columns.map((c) => `"${c}"`).join(",");
+  const placeholders = columns.map(() => "?").join(",");
+  const insert = client.prepare(
+    `insert or replace into ${table} (${quoted}) values (${placeholders})`,
+  );
+  for (const record of records) {
+    try {
+      insert.run(...columns.map((c) => record[c] ?? null));
+    } catch {
+      // A row that no longer fits the current schema is ignored.
+    }
+  }
     }
     client.exec("commit");
     if (updatedAt) restored.set(userId, updatedAt);

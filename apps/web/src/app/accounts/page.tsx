@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { postJson, useApi } from "@/lib/use-api";
 import { fmtMoney } from "@/lib/utils";
-import { MonetaryValue, MonetaryField } from "@/components/privacy";
+
 
 interface AccountRow {
   id: string;
@@ -174,7 +174,7 @@ function Accounts() {
                 <div className="text-sm">
                   Broker equity:{" "}
                   <span className="tnum font-medium">
-                    <MonetaryValue>{fmtMoney(account.snapshot.equity)}</MonetaryValue>
+{fmtMoney(account.snapshot.equity)}
                   </span>
                   <span className="ml-2 text-xs text-muted-foreground">
                     {account.snapshot.positions.length} open positions · synced{" "}
@@ -187,7 +187,6 @@ function Accounts() {
                   <label className="mb-1 block text-xs text-muted-foreground">
                     Initial balance (anchors drawdown %)
                   </label>
-                  <MonetaryField>
                     <Input
                       defaultValue={account.initialBalance || ""}
                       placeholder="0"
@@ -204,7 +203,6 @@ function Accounts() {
                         }
                       }}
                     />
-                  </MonetaryField>
                 </div>
                 <div className="min-w-0">
                   <label className="mb-1 block text-xs text-muted-foreground">

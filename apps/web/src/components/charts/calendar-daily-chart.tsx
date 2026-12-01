@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import type { CalendarInsights } from "@/lib/calendar-insights";
 import { fmtMoney } from "@/lib/utils";
-import { usePrivacy } from "../privacy";
+
 import { ChartFrame } from "./chart-frame";
 import { tooltipStyle, useVizTokens } from "./tokens";
 
@@ -28,7 +28,6 @@ export function CalendarDailyChart({
   onInspect: (date: string) => void;
 }) {
   const tokens = useVizTokens();
-  const privacy = usePrivacy();
   if (!tokens) return <div className="h-60" />;
   return (
     <ChartFrame height={240}>
@@ -59,16 +58,14 @@ export function CalendarDailyChart({
             tick={{ fill: tokens.inkMuted, fontSize: 11 }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value: number) =>
-              privacy ? "••••" : fmtMoney(value, currency).replace(/\.00$/, "")
-            }
+            tickFormatter={(value: number) => fmtMoney(value, currency).replace(/\.00$/, "")}
           />
           <ReferenceLine y={0} stroke={tokens.baseline} />
           <Tooltip
             contentStyle={tooltipStyle(tokens)}
             cursor={{ fill: tokens.gridline, opacity: 0.35 }}
             formatter={(value, name) => [
-              privacy ? "Hidden" : fmtMoney(Number(value), currency),
+              fmtMoney(Number(value), currency),
               name === "average" ? "5-trading-day average" : "Daily net P&L",
             ]}
           />

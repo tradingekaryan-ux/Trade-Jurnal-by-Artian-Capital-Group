@@ -18,13 +18,11 @@ type Summary = ReturnType<typeof cashSummary>;
 export function PropCashSummary({
   summary,
   currency,
-  privacy,
 }: {
   summary: Summary;
   currency: string;
-  privacy: boolean;
 }) {
-  const money = (value: number) => (privacy ? "••••" : currency ? propMoney(value, currency) : "—");
+  const money = (value: number) => (currency ? propMoney(value, currency) : "—");
   return (
     <div className="grid gap-3 md:grid-cols-3">
       <Card>
@@ -71,7 +69,7 @@ export function PropCashSummary({
             className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums"
             style={{
               color:
-                privacy || !currency
+                !currency
                   ? undefined
                   : summary.net < 0
                     ? "var(--loss)"
@@ -88,11 +86,9 @@ export function PropCashSummary({
           <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
             Return on net cost{" "}
             <span className="text-foreground">
-              {privacy
-                ? "••••"
-                : !currency || summary.roi === null
-                  ? "—"
-                  : `${(summary.roi * 100).toFixed(1)}%`}
+              {!currency || summary.roi === null
+                ? "—"
+                : `${(summary.roi * 100).toFixed(1)}%`}
             </span>
           </p>
         </CardContent>
@@ -103,11 +99,9 @@ export function PropCashSummary({
 export function PropCashComparison({
   months,
   currency,
-  privacy,
 }: {
   months: (Summary & { month: string })[];
   currency: string;
-  privacy: boolean;
 }) {
   const t = useVizTokens();
   const divisor = currency ? 10 ** currencyDigits(currency) : 1;
@@ -135,13 +129,11 @@ export function PropCashComparison({
             </span>
           </div>
         </div>
-        {privacy || !currency || !rows.length ? (
+        {!currency || !rows.length ? (
           <p className="flex min-h-48 items-center justify-center text-center text-sm text-muted-foreground">
-            {privacy
-              ? "Chart hidden in privacy mode."
-              : !currency
-                ? "Choose a currency in Filters to compare spending and payouts."
-                : "Record an expense or a payout receipt to start your comparison."}
+            {!currency
+              ? "Choose a currency in Filters to compare spending and payouts."
+              : "Record an expense or a payout receipt to start your comparison."}
           </p>
         ) : (
           <div className="h-64 min-w-0 sm:h-72">

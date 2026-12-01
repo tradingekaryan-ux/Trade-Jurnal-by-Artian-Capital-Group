@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Paperclip, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { postJson, useApi } from "@/lib/use-api";
+import { showLoading, showSuccess, showError } from "@/components/action-popup";
 export function Attachments({
   type,
   id,
@@ -41,6 +42,7 @@ export function Attachments({
         multiple
         onChange={async (e) => {
           const files = Array.from(e.target.files ?? []);
+          showLoading("Mengunggah lampiran...");
           setBusy(true);
           setFailure("");
           try {
@@ -53,7 +55,9 @@ export function Attachments({
               const result = await r.json();
               if (!r.ok) throw new Error(result.error);
             }
+            showSuccess("Lampiran terunggah.", "Berhasil");
           } catch (err) {
+            showError(err instanceof Error ? err.message : "Upload failed.", "Gagal");
             setFailure(err instanceof Error ? err.message : "Upload failed.");
           } finally {
             setBusy(false);

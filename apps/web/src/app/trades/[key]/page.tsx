@@ -7,7 +7,7 @@ import { Sparkles } from "lucide-react";
 import { netReturnOnEntry } from "@luxalgo/journal-core";
 import { FilterBar } from "@/components/filter-bar";
 import { Pnl } from "@/components/pnl";
-import { MonetaryValue, MonetaryField } from "@/components/privacy";
+
 import { ImageUploader } from "@/components/image-uploader";
 import { TradeNavigation } from "@/components/trade-navigation";
 import { TradeRating } from "@/components/trade-rating";
@@ -253,11 +253,9 @@ function TradeView({ tradeKey }: { tradeKey: string }) {
                           </span>
                         </TableCell>
                         <TableCell className="tnum">{fmtNumber(execution.quantity, 4)}</TableCell>
-                        <TableCell className="tnum">
-                          <MonetaryValue>{fmtNumber(execution.price)}</MonetaryValue>
+                        <TableCell className="tnum">fmtNumber(execution.price)
                         </TableCell>
-                        <TableCell className="tnum text-muted-foreground">
-                          <MonetaryValue>{fmtMoney(execution.fee)}</MonetaryValue>
+                        <TableCell className="tnum text-muted-foreground">fmtMoney(execution.fee)
                         </TableCell>
                       </TableRow>
                     ))}
@@ -311,8 +309,7 @@ function Meta({
   return (
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="tnum text-sm font-medium">
-        {monetary ? <MonetaryValue>{value}</MonetaryValue> : value}
+      <div className="tnum text-sm font-medium">value
       </div>
     </div>
   );
@@ -368,7 +365,6 @@ function AnnotationsCard({
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="text-xs text-muted-foreground">Stop loss</label>
-            <MonetaryField>
               <Input
                 value={stopLoss}
                 onChange={(event) => {
@@ -380,11 +376,9 @@ function AnnotationsCard({
                 placeholder="planned stop"
                 inputMode="decimal"
               />
-            </MonetaryField>
           </div>
           <div>
             <label className="text-xs text-muted-foreground">Profit target</label>
-            <MonetaryField>
               <Input
                 value={profitTarget}
                 onChange={(event) => {
@@ -396,7 +390,6 @@ function AnnotationsCard({
                 placeholder="planned target"
                 inputMode="decimal"
               />
-            </MonetaryField>
           </div>
         </div>
 

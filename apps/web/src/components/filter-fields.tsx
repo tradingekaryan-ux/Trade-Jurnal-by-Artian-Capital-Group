@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import type { AnalysisFilters, FilterKey } from "@luxalgo/journal-core";
 import { useApi } from "@/lib/use-api";
-import { MonetaryField } from "./privacy";
+
 import { ChevronDown, CircleHelp } from "lucide-react";
 import { HoverHint } from "./ui/tooltip";
 import { DatePicker } from "./ui/date-picker";
@@ -62,24 +62,22 @@ export function FilterFields({
   const set = (key: FilterKey, v: string) => onChange({ ...value, [key]: v });
   const input = (key: FilterKey, label: string, type = "text") => (
     <Field key={key} label={label}>
-      <MonetaryField sensitive={/^(entry|exit|pnl)(Min|Max)$/.test(key)}>
-        {type === "date" ? (
-          <DatePicker
-            value={value[key] ?? ""}
-            onValueChange={(next) => set(key, next)}
-            label={label}
-          />
-        ) : (
-          <input
-            className={fieldClass}
-            aria-label={label}
-            type={type}
-            step={type === "number" ? "any" : undefined}
-            value={value[key] ?? ""}
-            onChange={(e) => set(key, e.target.value)}
-          />
-        )}
-      </MonetaryField>
+      {type === "date" ? (
+        <DatePicker
+          value={value[key] ?? ""}
+          onValueChange={(next) => set(key, next)}
+          label={label}
+        />
+      ) : (
+        <input
+          className={fieldClass}
+          aria-label={label}
+          type={type}
+          step={type === "number" ? "any" : undefined}
+          value={value[key] ?? ""}
+          onChange={(e) => set(key, e.target.value)}
+        />
+      )}
     </Field>
   );
   const select = (key: FilterKey, label: string, choices: [string, string][]) => (

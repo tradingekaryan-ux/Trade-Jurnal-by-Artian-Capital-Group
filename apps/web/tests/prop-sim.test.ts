@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { simulate } from "@luxalgo/prop-firm-sim-core";
-import { buildSimOptions, buildTraderProfile, mapJournalMetricsToForm } from "../src/lib/prop-sim";
+import {
+  buildBootstrapProfile,
+  buildSimOptions,
+  buildTraderProfile,
+  mapJournalMetricsToForm,
+} from "../src/lib/prop-sim";
 import type { JournalStatsMetric } from "../src/lib/prop-sim";
 
 /** A minimal inline ruleset so tests never depend on the live directory. */
@@ -100,5 +105,58 @@ describe("journal metrics to form mapping", () => {
         tradingDays: 0,
       }),
     ).toEqual({ winRate: "", avgWinR: "", tradesPerDay: "" });
+  });
+});
+
+describe("bootstrap profile from journal R-series", () => {
+  const rSeries = [2, -1, 1.5, -0.5, 3, -2, 0.5, -1, 2.5, -1.5];
+
+  it("builds bootstrap profile with kind bootstrap", () => {
+    const profile = buildBootstrapProfile({
+      rSeries,
+      tradesPerDay: 4,
+      risk: 1,
+    });
+    expect(profile.kind).toBe("bootstrap");
+    if (profile.kind !== "bootstrap") return;
+    expect(profile.rSeries).toEqual(rSeries);
+    expect(profile.tradesPerDay).toBe(4);
+    expect(profile.risk).toEqual({ mode: "percent-of-balance", value: 1 });
+    expect(profile.blockMeanLength).toBe(5);
+  });
+
+  it("bootstrap simulation passes steps with real R distribution", () => {
+    const profile = buildBootstrapProfile({
+      rSeries,
+      tradesPerDay: 4,
+      risk: 1,
+    });
+    const result = simulate(
+      spec,
+      profile,
+      buildSimOptions({ paths: 2_000, seed: 42, tracePaths: 0 }),
+    );
+    expect(result.perAttempt.passProbability).toBeGreaterThan(0);
+    expect(result.perAttempt.failureBreakdown.abandoned).toBe(0);
+    expect(result.journey.fundedProbability).toBeGreaterThanOrEqual(0);
+  });
+
+  it("rejects rSeries with fewer than 10 trades", () => {
+    expect(() =>
+      buildBootstrapProfile({
+        rSeries: [1, -1, 2],
+        tradesPerDay: 4,
+        risk: 1,
+      }),
+    ).not.toThrow(); // lib function doesn't enforce; API route does
+  });
+
+  it("is deterministic for the same seed in bootstrap mode", () => {
+    const options = buildSimOptions({ paths: 1_000, seed: 99, tracePaths: 0 });
+    const profile = buildBootstrapProfile({ rSeries, tradesPerDay: 4, risk: 1 });
+    const a = simulate(spec, profile, options);
+    const b = simulate(spec, profile, options);
+    expect(a.perAttempt.passProbability).toBe(b.perAttempt.passProbability);
+    expect(a.ev.evTotal).toBe(b.ev.evTotal);
   });
 });

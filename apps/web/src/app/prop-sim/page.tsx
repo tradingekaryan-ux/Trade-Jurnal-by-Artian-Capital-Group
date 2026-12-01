@@ -40,6 +40,15 @@ interface JournalMetric {
   totalTrades: number;
   tradingDays: number;
 }
+interface BootstrapJournalMetric {
+  count: number;
+  wins: number;
+  losses: number;
+  breakevens: number;
+  winRate: number; // 0..1
+  avgR: number;
+  rSeries: number[];
+}
 
 const STATUS_STYLE: Record<string, string> = {
   active: "bg-blue-500/15 text-blue-500",
@@ -47,6 +56,8 @@ const STATUS_STYLE: Record<string, string> = {
   breached: "bg-red-500/15 text-red-500",
   closed: "bg-muted text-muted-foreground",
 };
+
+type DataSource = "manual" | "journal-aggregate" | "journal-bootstrap";
 
 export default function PropSimPage() {
   const [firms, setFirms] = useState<Firm[]>([]);
@@ -65,8 +76,16 @@ export default function PropSimPage() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<PropSimResult | null>(null);
   const [accounts, setAccounts] = useState<PropAccount[]>([]);
-  const [dataSource, setDataSource] = useState<"manual" | "journal">("manual");
+  const [dataSource, setDataSource] = useState<DataSource>("manual");
   const [journalLoaded, setJournalLoaded] = useState(false);
+
+  // Bootstrap (per-trade R series) state
+  const [bootstrapLoaded, setBootstrapLoaded] = useState(false);
+  const [bootstrapStats, setBootstrapStats] = useState<{
+    count: number;
+    winRate: number; // 0..1
+    avgR: number;
+  } | null>(null);
 
   useEffect(() => {
     fetch("/api/prop-sim/firms")
@@ -103,7 +122,7 @@ export default function PropSimPage() {
     );
   }, [accounts, selectedFirmName]);
 
-  const loadFromJournal = async () => {
+  const loadJournalAggregate = async () => {
     setJournalBusy(true);
     setError("");
     try {
@@ -135,6 +154,30 @@ export default function PropSimPage() {
     }
   };
 
+  const loadJournalBootstrap = async () => {
+    setJournalBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/prop-sim/journal-trades");
+      if (!response.ok) {
+        const err = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(err.error ?? "Gagal memuat trade dari jurnal.");
+      }
+      const body = (await response.json()) as BootstrapJournalMetric;
+      setBootstrapStats({
+        count: body.count,
+        winRate: body.winRate,
+        avgR: body.avgR,
+      });
+      setBootstrapLoaded(true);
+      setJournalLoaded(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Gagal memuat trade dari jurnal.");
+    } finally {
+      setJournalBusy(false);
+    }
+  };
+
   const run = async () => {
     setBusy(true);
     setElapsed(0);
@@ -142,17 +185,33 @@ export default function PropSimPage() {
     setResult(null);
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
     try {
-      const body = await postJson<PropSimResult>("/api/prop-sim/simulate", {
+      const body: Record<string, unknown> = {
         key,
-        winRate: Number(winRate) / 100,
-        avgWinR: Number(avgWinR),
         tradesPerDay: Number(tradesPerDay),
         risk: Number(risk),
         paths: Number(paths),
         seed: Number(seed),
         tracePaths: Number(tracePaths),
-      });
-      setResult(body);
+      };
+
+      if (dataSource === "journal-bootstrap") {
+        if (!bootstrapLoaded) {
+          throw new Error("Muat trade dari jurnal terlebih dahulu.");
+        }
+        const rResp = await fetch("/api/prop-sim/journal-trades");
+        if (!rResp.ok) {
+          const err = (await rResp.json().catch(() => ({}))) as { error?: string };
+          throw new Error(err.error ?? "Gagal memuat trade dari jurnal.");
+        }
+        const rBody = (await rResp.json()) as BootstrapJournalMetric;
+        body.rSeries = rBody.rSeries;
+      } else {
+        body.winRate = Number(winRate) / 100;
+        body.avgWinR = Number(avgWinR);
+      }
+
+      const res = await postJson<PropSimResult>("/api/prop-sim/simulate", body);
+      setResult(res);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Simulasi gagal.");
     } finally {
@@ -181,23 +240,48 @@ export default function PropSimPage() {
               <Label>Sumber statistik strategi</Label>
               <div className="flex items-center gap-2">
                 <Switch
-                  checked={dataSource === "journal"}
+                  checked={dataSource === "journal-bootstrap"}
                   onCheckedChange={(checked) => {
-                    setDataSource(checked ? "journal" : "manual");
-                    if (checked) loadFromJournal();
-                    else setJournalLoaded(false);
+                    if (checked) {
+                      setDataSource("journal-bootstrap");
+                      loadJournalBootstrap();
+                    } else {
+                      setDataSource("manual");
+                      setBootstrapLoaded(false);
+                      setBootstrapStats(null);
+                    }
                   }}
                 />
                 <span className="text-sm font-medium">
-                  {dataSource === "journal" ? "Dari data jurnal" : "Input manual"}
+                  Bootstrap dari trade jurnal (distribusi per trade)
                 </span>
               </div>
-              {dataSource === "journal" && (
+              {dataSource === "journal-bootstrap" && (
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={loadFromJournal}
+                    onClick={loadJournalBootstrap}
+                    disabled={journalBusy}
+                    className="text-xs"
+                  >
+                    {journalBusy ? "Memuat…" : "Muat ulang dari jurnal"}
+                  </Button>
+                  {bootstrapLoaded && bootstrapStats && (
+                    <span className="text-xs text-muted-foreground">
+                      {bootstrapStats.count.toLocaleString()} trade · win rate{" "}
+                      {(bootstrapStats.winRate * 100).toFixed(1)}% · avg R{" "}
+                      {fmtNumber(bootstrapStats.avgR, 2)}
+                    </span>
+                  )}
+                </div>
+              )}
+              {dataSource === "journal-aggregate" && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={loadJournalAggregate}
                     disabled={journalBusy}
                     className="text-xs"
                   >
@@ -240,26 +324,30 @@ export default function PropSimPage() {
                   ))}
                 </OptionSelect>
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="sim-win">Win rate (%)</Label>
-                <Input
-                  id="sim-win"
-                  inputMode="decimal"
-                  value={winRate}
-                  onChange={(e) => setWinRate(e.target.value)}
-                  disabled={dataSource === "journal" && journalLoaded}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="sim-avg">Avg win (R)</Label>
-                <Input
-                  id="sim-avg"
-                  inputMode="decimal"
-                  value={avgWinR}
-                  onChange={(e) => setAvgWinR(e.target.value)}
-                  disabled={dataSource === "journal" && journalLoaded}
-                />
-              </div>
+              {dataSource !== "journal-bootstrap" && (
+                <>
+                  <div className="space-y-1">
+                    <Label htmlFor="sim-win">Win rate (%)</Label>
+                    <Input
+                      id="sim-win"
+                      inputMode="decimal"
+                      value={winRate}
+                      onChange={(e) => setWinRate(e.target.value)}
+                      disabled={dataSource === "journal-aggregate" && journalLoaded}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="sim-avg">Avg win (R)</Label>
+                    <Input
+                      id="sim-avg"
+                      inputMode="decimal"
+                      value={avgWinR}
+                      onChange={(e) => setAvgWinR(e.target.value)}
+                      disabled={dataSource === "journal-aggregate" && journalLoaded}
+                    />
+                  </div>
+                </>
+              )}
               <div className="space-y-1">
                 <Label htmlFor="sim-tpd">Trade / hari</Label>
                 <Input
@@ -267,7 +355,7 @@ export default function PropSimPage() {
                   inputMode="decimal"
                   value={tradesPerDay}
                   onChange={(e) => setTradesPerDay(e.target.value)}
-                  disabled={dataSource === "journal" && journalLoaded}
+                  disabled={dataSource === "journal-aggregate" && journalLoaded}
                 />
               </div>
               <div className="space-y-1">

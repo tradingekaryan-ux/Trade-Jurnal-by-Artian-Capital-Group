@@ -62,3 +62,34 @@ export function mapJournalMetricsToForm(m: JournalStatsMetric) {
   const tradesPerDay = m.tradingDays > 0 ? (m.totalTrades / m.tradingDays).toFixed(1) : "";
   return { winRate, avgWinR, tradesPerDay };
 }
+
+/** Hasil analisis R-multiple dari jurnal, untuk bootstrap profil distribusi per trade. */
+export interface BootstrapRSeries {
+  count: number;
+  wins: number;
+  losses: number;
+  breakevens: number;
+  winRate: number; // 0..1
+  avgR: number;
+  /** R-multiple per trade, siap digunakan sebagai `rSeries` engine bootstrap. */
+  rSeries: number[];
+}
+
+/** Peta hasil journal-trades endpoint ke BootstrapProfile engine. */
+export function buildBootstrapProfile(params: {
+  rSeries: BootstrapRSeries["rSeries"];
+  tradesPerDay: number;
+  /** Percent per trade, e.g. 1 means 1%. */
+  risk: number;
+  /** Jumlah trade historis yang di-resample per blok bootstrap (default 5). */
+  blockMeanLength?: number;
+}): TraderProfileInput {
+  return {
+    kind: "bootstrap",
+    tradesPerDay: params.tradesPerDay,
+    tradesPerDayModel: "fixed",
+    risk: { mode: "percent-of-balance", value: params.risk },
+    rSeries: params.rSeries,
+    blockMeanLength: params.blockMeanLength ?? 5,
+  };
+}

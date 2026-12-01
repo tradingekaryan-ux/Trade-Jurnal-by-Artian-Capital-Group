@@ -49,6 +49,16 @@ interface BootstrapJournalMetric {
   avgR: number;
   rSeries: number[];
 }
+interface JournalAccount {
+  id: string;
+  name: string;
+  tradeCount: number;
+}
+interface JournalAccountsResponse {
+  byAssetClass: Record<string, JournalAccount[]>;
+  supported: string[];
+  notSupported: string[];
+}
 
 const STATUS_STYLE: Record<string, string> = {
   active: "bg-blue-500/15 text-blue-500",
@@ -58,6 +68,15 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 type DataSource = "manual" | "journal-aggregate" | "journal-bootstrap";
+
+type AssetClass = "cfd" | "futures" | "crypto" | "stock" | null;
+
+const ASSET_CLASS_LABELS: Record<string, string> = {
+  cfd: "CFD",
+  futures: "Futures",
+  crypto: "Crypto",
+  stock: "US Stock",
+};
 
 export default function PropSimPage() {
   const [firms, setFirms] = useState<Firm[]>([]);
@@ -78,6 +97,13 @@ export default function PropSimPage() {
   const [accounts, setAccounts] = useState<PropAccount[]>([]);
   const [dataSource, setDataSource] = useState<DataSource>("manual");
   const [journalLoaded, setJournalLoaded] = useState(false);
+
+  // Journal account selection by asset class
+  const [journalAccounts, setJournalAccounts] = useState<JournalAccountsResponse | null>(
+    null,
+  );
+  const [assetClass, setAssetClass] = useState<AssetClass>(null);
+  const [selectedJournalAccountId, setSelectedJournalAccountId] = useState("");
 
   // Bootstrap (per-trade R series) state
   const [bootstrapLoaded, setBootstrapLoaded] = useState(false);
@@ -104,6 +130,11 @@ export default function PropSimPage() {
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((body: { accounts?: PropAccount[] }) => setAccounts(body.accounts ?? []))
       .catch(() => undefined);
+
+    fetch("/api/prop-sim/journal-accounts")
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((body: JournalAccountsResponse) => setJournalAccounts(body))
+      .catch(() => setJournalAccounts(null));
   }, []);
 
   const challenges = firms.find((firm) => firm.id === firmId)?.challenges ?? [];
@@ -121,6 +152,16 @@ export default function PropSimPage() {
           query.includes(account.firm.trim().toLowerCase())),
     );
   }, [accounts, selectedFirmName]);
+
+  const accountsForAssetClass = useMemo(() => {
+    if (!assetClass || !journalAccounts) return [];
+    return journalAccounts.byAssetClass[assetClass] ?? [];
+  }, [assetClass, journalAccounts]);
+
+  const assetClassSupported = useMemo(() => {
+    if (!assetClass || !journalAccounts) return false;
+    return journalAccounts.supported.includes(assetClass);
+  }, [assetClass, journalAccounts]);
 
   const loadJournalAggregate = async () => {
     setJournalBusy(true);
@@ -155,10 +196,23 @@ export default function PropSimPage() {
   };
 
   const loadJournalBootstrap = async () => {
+    if (!assetClass || !selectedJournalAccountId) {
+      setError("Pilih kelas aset dan jurnal terlebih dahulu.");
+      return;
+    }
+    if (!assetClassSupported) {
+      setError(`Kelas aset ${ASSET_CLASS_LABELS[assetClass]} tidak didukung untuk bootstrap.`);
+      return;
+    }
+
     setJournalBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/prop-sim/journal-trades");
+      const params = new URLSearchParams();
+      params.set("assetClass", assetClass);
+      params.set("accounts", selectedJournalAccountId);
+
+      const response = await fetch(`/api/prop-sim/journal-trades?${params}`);
       if (!response.ok) {
         const err = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(err.error ?? "Gagal memuat trade dari jurnal.");
@@ -198,7 +252,10 @@ export default function PropSimPage() {
         if (!bootstrapLoaded) {
           throw new Error("Muat trade dari jurnal terlebih dahulu.");
         }
-        const rResp = await fetch("/api/prop-sim/journal-trades");
+        const params = new URLSearchParams();
+        params.set("assetClass", assetClass ?? "");
+        params.set("accounts", selectedJournalAccountId);
+        const rResp = await fetch(`/api/prop-sim/journal-trades?${params}`);
         if (!rResp.ok) {
           const err = (await rResp.json().catch(() => ({}))) as { error?: string };
           throw new Error(err.error ?? "Gagal memuat trade dari jurnal.");
@@ -220,6 +277,16 @@ export default function PropSimPage() {
     }
   };
 
+  const handleDataSourceChange = (checked: boolean) => {
+    if (checked && dataSource !== "journal-bootstrap") {
+      setDataSource("journal-bootstrap");
+    } else if (!checked && dataSource === "journal-bootstrap") {
+      setDataSource("manual");
+      setBootstrapLoaded(false);
+      setBootstrapStats(null);
+    }
+  };
+
   return (
     <div>
       <FilterBar title="Strategy lab" />
@@ -238,34 +305,117 @@ export default function PropSimPage() {
           <CardContent className="space-y-3">
             <div className="space-y-2">
               <Label>Sumber statistik strategi</Label>
+
+              {/* Asset class selection (only for journal-bootstrap) */}
+              <div className="space-y-1">
+                <Label>Kelas aset jurnal</Label>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {["cfd", "futures", "crypto", "stock"].map((ac) => {
+                    const supported = journalAccounts?.supported.includes(ac) ?? false;
+                    const isSelected = assetClass === ac;
+                    const notSupported = journalAccounts?.notSupported.includes(ac) ?? false;
+                    const accountsCount =
+                      journalAccounts?.byAssetClass[ac]?.length ?? 0;
+                    return (
+                      <button
+                        key={ac}
+                        onClick={() => {
+                          setAssetClass(ac as AssetClass);
+                          setSelectedJournalAccountId("");
+                          setBootstrapLoaded(false);
+                          setBootstrapStats(null);
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1 px-3 py-2 rounded-lg border text-sm transition-colors",
+                          isSelected
+                            ? "bg-primary/10 border-primary text-primary"
+                            : notSupported
+                              ? "border-destructive/30 text-destructive bg-destructive/5"
+                              : "border-input bg-input hover:border-muted-foreground",
+                        )}
+                      >
+                        <span className="font-medium">
+                          {ASSET_CLASS_LABELS[ac]}
+                        </span>
+                        <span className="text-[10px]">
+                          {isSelected && accountsCount > 0
+                            ? `${accountsCount} jurnal`
+                            : notSupported
+                              ? "Tidak didukung"
+                            : accountsCount > 0
+                                ? `${accountsCount} jurnal`
+                                : "Kosong"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {assetClass && journalAccounts?.notSupported.includes(assetClass) && (
+                  <p className="text-xs text-destructive">
+                    {ASSET_CLASS_LABELS[assetClass]} tidak didukung untuk bootstrap distribusi
+                    per trade. Hanya CFD dan Futures yang tersedia.
+                  </p>
+                )}
+              </div>
+
+              {/* Account selection (only for CFD/Futures with selected asset class) */}
+              {assetClass && assetClassSupported && (
+                <div className="space-y-1">
+                  <Label>Pilih jurnal</Label>
+                  {accountsForAssetClass.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      Tidak ada jurnal {ASSET_CLASS_LABELS[assetClass]} dengan trade.
+                    </p>
+                  ) : (
+                    <OptionSelect
+                      id="sim-journal-account"
+                      value={selectedJournalAccountId}
+                      onValueChange={(value) => {
+                        setSelectedJournalAccountId(value);
+                        setBootstrapLoaded(false);
+                        setBootstrapStats(null);
+                      }}
+                    >
+                      {accountsForAssetClass.map((acc) => (
+                        <option key={acc.id} value={acc.id}>
+                          {acc.name} ({acc.tradeCount} trade)
+                        </option>
+                      ))}
+                    </OptionSelect>
+                  )}
+                </div>
+              )}
+
               <div className="flex items-center gap-2">
                 <Switch
                   checked={dataSource === "journal-bootstrap"}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setDataSource("journal-bootstrap");
-                      loadJournalBootstrap();
-                    } else {
-                      setDataSource("manual");
-                      setBootstrapLoaded(false);
-                      setBootstrapStats(null);
-                    }
-                  }}
+                  onCheckedChange={handleDataSourceChange}
+                  disabled={!assetClassSupported || !assetClass}
                 />
                 <span className="text-sm font-medium">
                   Bootstrap dari trade jurnal (distribusi per trade)
                 </span>
+                {!assetClassSupported && (
+                  <span className="text-xs text-muted-foreground">
+                    Pilih CFD atau Futures terlebih dahulu
+                  </span>
+                )}
               </div>
-              {dataSource === "journal-bootstrap" && (
+
+              {dataSource === "journal-bootstrap" && assetClassSupported && (
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={loadJournalBootstrap}
-                    disabled={journalBusy}
+                    disabled={
+                      journalBusy ||
+                      !bootstrapLoaded &&
+                        !selectedJournalAccountId
+                    }
                     className="text-xs"
                   >
-                    {journalBusy ? "Memuat…" : "Muat ulang dari jurnal"}
+                    {journalBusy ? "Memuat…" : "Muat dari jurnal"}
                   </Button>
                   {bootstrapLoaded && bootstrapStats && (
                     <span className="text-xs text-muted-foreground">

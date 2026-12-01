@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
+import {
+  PropSimAssumptions,
+  PropSimResults,
+  type PropSimResult,
+} from "@/components/prop-sim-results";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OptionSelect } from "@/components/ui/option-select";
 import { postJson } from "@/lib/use-api";
-import { fmtNumber } from "@/lib/utils";
+import { cn, fmtNumber } from "@/lib/utils";
+import type { PropAccount } from "@/lib/prop-firms";
 
 interface Challenge {
   key: string;
@@ -17,30 +23,22 @@ interface Challenge {
   productType: string;
   provenance: string;
   inferredFields: string[];
+  accountSize: number;
+  fee: number | null;
+  steps: number;
 }
 interface Firm {
   id: string;
   name: string;
   challenges: Challenge[];
 }
-interface Result {
-  challenge: { firm: string; name: string; provenance: string; inferredFields: string[] };
-  passProbability: number;
-  passCi: { low: number; high: number };
-  steps: { index: number; passProbability: number }[];
-  failureBreakdown: Record<string, number>;
-  stagnationDays: { p50: number; p90: number };
-  fundedProbability: number;
-  cost: { mean: number; p50: number; p90: number };
-  costGivenFunded: { mean: number } | null;
-  daysToFunded: { p50: number; p90: number } | null;
-  evTotal: number;
-  evStandardError: number;
-  pPositive: number;
-  payoutProbability: number | null;
-  blownProbability: number | null;
-  assumptions: { id: string; detail: string }[];
-}
+
+const STATUS_STYLE: Record<string, string> = {
+  active: "bg-blue-500/15 text-blue-500",
+  passed: "bg-green-500/15 text-green-500",
+  breached: "bg-red-500/15 text-red-500",
+  closed: "bg-muted text-muted-foreground",
+};
 
 export default function PropSimPage() {
   const [firms, setFirms] = useState<Firm[]>([]);
@@ -52,10 +50,12 @@ export default function PropSimPage() {
   const [risk, setRisk] = useState("1");
   const [paths, setPaths] = useState("10000");
   const [seed, setSeed] = useState("42");
+  const [tracePaths, setTracePaths] = useState("800");
   const [busy, setBusy] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<PropSimResult | null>(null);
+  const [accounts, setAccounts] = useState<PropAccount[]>([]);
 
   useEffect(() => {
     fetch("/api/prop-sim/firms")
@@ -69,9 +69,28 @@ export default function PropSimPage() {
         }
       })
       .catch(() => setError("Gagal memuat daftar prop firm."));
+
+    fetch("/api/prop-firms")
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((body: { accounts?: PropAccount[] }) => setAccounts(body.accounts ?? []))
+      .catch(() => undefined);
   }, []);
 
   const challenges = firms.find((firm) => firm.id === firmId)?.challenges ?? [];
+  const selectedChallenge = challenges.find((challenge) => challenge.key === key);
+  const selectedFirmName = firms.find((firm) => firm.id === firmId)?.name ?? "";
+
+  const firmAccounts = useMemo(() => {
+    const query = selectedFirmName.trim().toLowerCase();
+    if (!query) return [];
+    return accounts.filter(
+      (account) =>
+        !account.archived &&
+        (account.firm.trim().toLowerCase() === query ||
+          account.firm.trim().toLowerCase().includes(query) ||
+          query.includes(account.firm.trim().toLowerCase())),
+    );
+  }, [accounts, selectedFirmName]);
 
   const run = async () => {
     setBusy(true);
@@ -80,7 +99,7 @@ export default function PropSimPage() {
     setResult(null);
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
     try {
-      const body = await postJson<Result>("/api/prop-sim/simulate", {
+      const body = await postJson<PropSimResult>("/api/prop-sim/simulate", {
         key,
         winRate: Number(winRate) / 100,
         avgWinR: Number(avgWinR),
@@ -88,6 +107,7 @@ export default function PropSimPage() {
         risk: Number(risk),
         paths: Number(paths),
         seed: Number(seed),
+        tracePaths: Number(tracePaths),
       });
       setResult(body);
     } catch (cause) {
@@ -101,12 +121,14 @@ export default function PropSimPage() {
   return (
     <div>
       <FilterBar title="Strategy lab" />
-      <div className="mx-auto max-w-5xl space-y-4 p-4">
+      <div className="mx-auto max-w-6xl space-y-4 p-4">
         <p className="text-sm text-muted-foreground">
           Uji strategi Anda terhadap aturan prop firm memakai Monte Carlo deterministik dari
-          `@luxalgo/prop-firm-sim-core`. Data aturan diambil dari direktori publik LuxAlgo; semua
-          asumsi ditampilkan di hasil. Ini simulasi, bukan prediksi atau nasihat investasi.
+          `@luxalgo/prop-firm-sim-core`. Data aturan diambil langsung dari direktori publik LuxAlgo;
+          seluruh distribusi, histogram, dan trace ditampilkan. Ini simulasi, bukan prediksi atau
+          nasihat investasi.
         </p>
+
         <Card>
           <CardHeader>
             <CardTitle>Parameter strategi & challenge</CardTitle>
@@ -194,7 +216,25 @@ export default function PropSimPage() {
                   onChange={(e) => setSeed(e.target.value)}
                 />
               </div>
+              <div className="space-y-1">
+                <Label htmlFor="sim-trace">Trace paths (0–1000)</Label>
+                <Input
+                  id="sim-trace"
+                  inputMode="numeric"
+                  value={tracePaths}
+                  onChange={(e) => setTracePaths(e.target.value)}
+                />
+              </div>
             </div>
+            {selectedChallenge && (
+              <p className="text-xs text-muted-foreground">
+                {selectedChallenge.steps} step · akun ${fmtNumber(selectedChallenge.accountSize, 0)}{" "}
+                · fee ${fmtNumber(selectedChallenge.fee ?? 0, 2)} · provenance:{" "}
+                {selectedChallenge.provenance}
+                {selectedChallenge.inferredFields.length > 0 &&
+                  ` · inferred: ${selectedChallenge.inferredFields.join(", ")}`}
+              </p>
+            )}
             {error && <p className="text-sm text-destructive">{error}</p>}
             {busy && (
               <div className="space-y-2" role="status" aria-live="polite">
@@ -211,125 +251,54 @@ export default function PropSimPage() {
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">
+              Daftar akun — {selectedFirmName || "pilih firm"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {firmAccounts.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Belum ada akun tracker untuk firm ini. Tambahkan di halaman Prop Firms Tracker.
+              </p>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {firmAccounts.map((account) => (
+                  <div key={account.id} className="rounded-lg border p-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium">{account.name}</span>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase",
+                          STATUS_STYLE[account.status] ?? "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {account.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">
+                      {account.program.replace(/_/g, " ")} ·{" "}
+                      {account.sizeMinor != null
+                        ? `$${fmtNumber(account.sizeMinor / 100, 0)}`
+                        : "ukuran tak ditentukan"}
+                    </p>
+                    <p className="text-muted-foreground">Dibuka {account.openedOn}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {result && (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
-              {result.challenge.firm} · {result.challenge.name} · provenance:{" "}
-              {result.challenge.provenance}
-              {result.challenge.inferredFields.length > 0 &&
-                ` · field inferred: ${result.challenge.inferredFields.join(", ")}`}
+            <p className="text-xs text-muted-foreground">
+              {result.challenge.firm} · {result.challenge.name} · seed {String(result.meta.seed)} ·{" "}
+              {result.meta.paths.toLocaleString()} paths · engine {result.engineVersion ?? "—"}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Probabilitas lulus
-                  <div className="text-lg font-semibold">
-                    {fmtNumber(result.passProbability * 100, 1)}%
-                  </div>
-                  <div className="text-muted-foreground">
-                    CI {fmtNumber(result.passCi.low * 100, 1)}–
-                    {fmtNumber(result.passCi.high * 100, 1)}%
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Funded within 25 attempts
-                  <div className="text-lg font-semibold">
-                    {fmtNumber(result.fundedProbability * 100, 1)}%
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Biaya rata-rata
-                  <div className="text-lg font-semibold">${fmtNumber(result.cost.mean, 2)}</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  EV total
-                  <div className="text-lg font-semibold">${fmtNumber(result.evTotal, 2)}</div>
-                  <div className="text-muted-foreground">
-                    ± {fmtNumber(result.evStandardError * 1.96, 2)}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  P(EV &gt; 0)
-                  <div className="text-lg font-semibold">
-                    {fmtNumber(result.pPositive * 100, 1)}%
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Probabilitas payout | funded
-                  <div className="text-lg font-semibold">
-                    {result.payoutProbability === null
-                      ? "—"
-                      : `${fmtNumber(result.payoutProbability * 100, 1)}%`}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Funded blown
-                  <div className="text-lg font-semibold">
-                    {result.blownProbability === null
-                      ? "—"
-                      : `${fmtNumber(result.blownProbability * 100, 1)}%`}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 text-xs">
-                  Stagnasi (hari)
-                  <div className="text-lg font-semibold">
-                    p50 {fmtNumber(result.stagnationDays.p50, 0)} · p90{" "}
-                    {fmtNumber(result.stagnationDays.p90, 0)}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Per step</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <table className="w-full text-left text-xs">
-                  <thead className="text-muted-foreground">
-                    <tr>
-                      <th className="p-2">Step</th>
-                      <th className="p-2">Pass probability</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.steps.map((step) => (
-                      <tr key={step.index} className="border-t">
-                        <td className="p-2">{step.index + 1}</td>
-                        <td className="p-2">{fmtNumber(step.passProbability * 100, 2)}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Asumsi & batas</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                  {result.assumptions.map((flag) => (
-                    <li key={flag.id}>
-                      <strong>{flag.id}</strong>: {flag.detail}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+            <PropSimResults result={result} />
+            <PropSimAssumptions result={result} />
           </div>
         )}
       </div>

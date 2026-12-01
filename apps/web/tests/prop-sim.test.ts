@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { simulate } from "@luxalgo/prop-firm-sim-core";
-import { buildSimOptions, buildTraderProfile } from "../src/lib/prop-sim";
+import { buildSimOptions, buildTraderProfile, mapJournalMetricsToForm } from "../src/lib/prop-sim";
+import type { JournalStatsMetric } from "../src/lib/prop-sim";
 
 /** A minimal inline ruleset so tests never depend on the live directory. */
 const spec = {
@@ -65,5 +66,39 @@ describe("prop-sim parameter contract", () => {
     expect(a.perAttempt.passProbability).toBe(b.perAttempt.passProbability);
     expect(a.journey.cost.mean).toBe(b.journey.cost.mean);
     expect(a.ev.evTotal).toBe(b.ev.evTotal);
+  });
+});
+
+describe("journal metrics to form mapping", () => {
+  const base: JournalStatsMetric = {
+    winRate: 0.48,
+    avgWin: 150,
+    avgLoss: 100,
+    totalTrades: 200,
+    tradingDays: 50,
+    avgWinLossRatio: 1.5,
+  };
+
+  it("maps win rate to percent with one decimal", () => {
+    expect(mapJournalMetricsToForm(base).winRate).toBe("48.0");
+  });
+
+  it("maps avg win/loss ratio to avg win R with two decimals", () => {
+    expect(mapJournalMetricsToForm(base).avgWinR).toBe("1.50");
+  });
+
+  it("maps trades per day as total trades divided by trading days", () => {
+    expect(mapJournalMetricsToForm(base).tradesPerDay).toBe("4.0");
+  });
+
+  it("returns empty strings when journal data is missing", () => {
+    expect(
+      mapJournalMetricsToForm({
+        ...base,
+        winRate: null,
+        avgWinLossRatio: null,
+        tradingDays: 0,
+      }),
+    ).toEqual({ winRate: "", avgWinR: "", tradesPerDay: "" });
   });
 });

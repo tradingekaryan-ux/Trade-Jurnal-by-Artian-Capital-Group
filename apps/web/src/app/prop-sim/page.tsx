@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OptionSelect } from "@/components/ui/option-select";
+import { Switch } from "@/components/ui/switch";
 import { postJson } from "@/lib/use-api";
 import { cn, fmtNumber } from "@/lib/utils";
 import type { PropAccount } from "@/lib/prop-firms";
@@ -31,6 +32,13 @@ interface Firm {
   id: string;
   name: string;
   challenges: Challenge[];
+}
+interface JournalMetric {
+  winRate: number | null; // 0..1
+  avgWin: number | null;
+  avgLoss: number | null;
+  totalTrades: number;
+  tradingDays: number;
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -52,10 +60,13 @@ export default function PropSimPage() {
   const [seed, setSeed] = useState("42");
   const [tracePaths, setTracePaths] = useState("800");
   const [busy, setBusy] = useState(false);
+  const [journalBusy, setJournalBusy] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState<PropSimResult | null>(null);
   const [accounts, setAccounts] = useState<PropAccount[]>([]);
+  const [dataSource, setDataSource] = useState<"manual" | "journal">("manual");
+  const [journalLoaded, setJournalLoaded] = useState(false);
 
   useEffect(() => {
     fetch("/api/prop-sim/firms")
@@ -91,6 +102,38 @@ export default function PropSimPage() {
           query.includes(account.firm.trim().toLowerCase())),
     );
   }, [accounts, selectedFirmName]);
+
+  const loadFromJournal = async () => {
+    setJournalBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/stats");
+      if (!response.ok) throw new Error("Gagal memuat statistik jurnal.");
+      const body = (await response.json()) as {
+        metrics?: JournalMetric & { avgWinLossRatio: number | null };
+      };
+      const m = body.metrics;
+      if (!m) throw new Error("Statistik jurnal tidak tersedia.");
+
+      const winRatePct = m.winRate != null ? (m.winRate * 100).toFixed(1) : "";
+      const avgWinRValue = m.avgWinLossRatio != null ? m.avgWinLossRatio.toFixed(2) : "";
+      const tradesPerDayValue = m.tradingDays > 0 ? (m.totalTrades / m.tradingDays).toFixed(1) : "";
+
+      setWinRate(winRatePct);
+      setAvgWinR(avgWinRValue);
+      setTradesPerDay(tradesPerDayValue);
+      setJournalLoaded(true);
+      setError(
+        winRatePct === "" || avgWinRValue === "" || tradesPerDayValue === ""
+          ? "Beberapa data jurnal tidak tersedia dan dikosongkan. Isi manual jika diperlukan."
+          : "",
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Gagal memuat dari jurnal.");
+    } finally {
+      setJournalBusy(false);
+    }
+  };
 
   const run = async () => {
     setBusy(true);
@@ -134,6 +177,41 @@ export default function PropSimPage() {
             <CardTitle>Parameter strategi & challenge</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            <div className="space-y-2">
+              <Label>Sumber statistik strategi</Label>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={dataSource === "journal"}
+                  onCheckedChange={(checked) => {
+                    setDataSource(checked ? "journal" : "manual");
+                    if (checked) loadFromJournal();
+                    else setJournalLoaded(false);
+                  }}
+                />
+                <span className="text-sm font-medium">
+                  {dataSource === "journal" ? "Dari data jurnal" : "Input manual"}
+                </span>
+              </div>
+              {dataSource === "journal" && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={loadFromJournal}
+                    disabled={journalBusy}
+                    className="text-xs"
+                  >
+                    {journalBusy ? "Memuat…" : "Muat ulang dari jurnal"}
+                  </Button>
+                  {journalLoaded && (
+                    <span className="text-xs text-muted-foreground">
+                      Nilai diisi dari jurnal Anda — masih bisa diedit manual.
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1">
                 <Label htmlFor="sim-firm">Prop firm</Label>
@@ -169,6 +247,7 @@ export default function PropSimPage() {
                   inputMode="decimal"
                   value={winRate}
                   onChange={(e) => setWinRate(e.target.value)}
+                  disabled={dataSource === "journal" && journalLoaded}
                 />
               </div>
               <div className="space-y-1">
@@ -178,6 +257,7 @@ export default function PropSimPage() {
                   inputMode="decimal"
                   value={avgWinR}
                   onChange={(e) => setAvgWinR(e.target.value)}
+                  disabled={dataSource === "journal" && journalLoaded}
                 />
               </div>
               <div className="space-y-1">
@@ -187,6 +267,7 @@ export default function PropSimPage() {
                   inputMode="decimal"
                   value={tradesPerDay}
                   onChange={(e) => setTradesPerDay(e.target.value)}
+                  disabled={dataSource === "journal" && journalLoaded}
                 />
               </div>
               <div className="space-y-1">

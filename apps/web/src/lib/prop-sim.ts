@@ -44,3 +44,21 @@ export function buildSimOptions(params: {
     tracePaths: params.tracePaths ?? 800,
   };
 }
+
+/** Metrik yang diambil dari /api/stats (computeOverview di journal-core). */
+export interface JournalStatsMetric {
+  winRate: number | null; // 0..1
+  avgWin: number | null;
+  avgLoss: number | null;
+  totalTrades: number;
+  tradingDays: number;
+  avgWinLossRatio: number | null;
+}
+
+/** Peta metrik jurnal ke nilai form prop-sim. Tidak mengubah input — hanya menampilkan. */
+export function mapJournalMetricsToForm(m: JournalStatsMetric) {
+  const winRate = m.winRate != null ? (m.winRate * 100).toFixed(1) : "";
+  const avgWinR = m.avgWinLossRatio != null ? m.avgWinLossRatio.toFixed(2) : "";
+  const tradesPerDay = m.tradingDays > 0 ? (m.totalTrades / m.tradingDays).toFixed(1) : "";
+  return { winRate, avgWinR, tradesPerDay };
+}

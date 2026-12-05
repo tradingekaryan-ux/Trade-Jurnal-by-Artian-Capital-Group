@@ -129,18 +129,18 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
   ctx.fillText("Certificate of Rank", pad, 228, leftW);
 
   const barY = 256,
-    barW = 540,
     barH = 100;
+  // Hanya teks rank, tanpa background rounded. Selalu hijau lime.
+  const rankText = opt.rank ?? "Rank #1";
   ctx.fillStyle = lime;
-  roundRect(ctx, pad, barY, barW, barH, 16);
-  ctx.fill();
-  ctx.fillStyle = "#050608";
-  ctx.font = `700 54px ${SANS_FONT}`;
-  ctx.textAlign = "center";
+  ctx.font = `800 54px ${SANS_FONT}`;
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(opt.rank ?? "Rank #1", pad + barW / 2, barY + barH / 2 + 2, barW - 40);
+  const rankStartX = pad + barH * 0.4;
+  ctx.fillText(rankText, rankStartX, barY + barH / 2 + 2);
+  const rankW = ctx.measureText(rankText).width;
 
-  const edgeX = pad + barW + 48;
+  const edgeX = rankStartX + rankW + 48;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = lime;

@@ -33,6 +33,28 @@ interface PostForm {
   urlEnabled: boolean;
 }
 
+interface MyMarketProduct {
+  id: string;
+  title: string;
+  category: string;
+  kind: "product" | "service";
+  priceType: "free" | "fixed" | "hidden" | "negotiable";
+  priceAmount: number;
+  contactEnabled: boolean;
+  urlEnabled: boolean;
+  contactWhatsapp: string | null;
+  productUrl: string | null;
+  hasImage: boolean;
+  createdAt: string;
+}
+
+const MARKET_PRICE_LABELS: Record<string, string> = {
+  free: "Gratis",
+  fixed: "Fixed",
+  hidden: "Dirahasiakan",
+  negotiable: "Bisa nego",
+};
+
 interface Profile {
   username: string;
   role: string;
@@ -52,6 +74,7 @@ export default function ProfilePage() {
   const [avatar, setAvatar] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
   const [myPosts, setMyPosts] = useState<OwnPost[]>([]);
+  const [myProducts, setMyProducts] = useState<MyMarketProduct[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<PostForm>({
     title: "",
@@ -90,6 +113,11 @@ export default function ProfilePage() {
         setMyPosts(body.posts.filter((post) => post.userId === session.id));
       })
       .catch(() => setMyPosts([]));
+    // Produk marketplace milik akun ini — untuk kelola/hapus di profile.
+    fetch("/api/marketplace?mine=1")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((body: { products?: MyMarketProduct[] }) => setMyProducts(body.products ?? []))
+      .catch(() => setMyProducts([]));
   }, []);
 
   const save = async () => {
@@ -188,6 +216,22 @@ export default function ProfilePage() {
       setError(cause instanceof Error ? cause.message : "Gagal menghapus postingan.");
       showToast({
         title: "Gagal menghapus postingan.",
+        description: cause instanceof Error ? cause.message : "",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const removeMarketProduct = async (product: MyMarketProduct) => {
+    if (!window.confirm(`Hapus produk "${product.title}" beserta semua rating bintangnya?`)) return;
+    try {
+      await postJson(`/api/marketplace?id=${encodeURIComponent(product.id)}`, undefined, "DELETE");
+      showToast({ title: "Produk dihapus beserta ratingnya.", variant: "success" });
+      setMyProducts((current) => current.filter((item) => item.id !== product.id));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Gagal menghapus produk.");
+      showToast({
+        title: "Gagal menghapus produk.",
         description: cause instanceof Error ? cause.message : "",
         variant: "destructive",
       });
@@ -476,6 +520,88 @@ export default function ProfilePage() {
                         </Button>
                       </div>
                     )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Produk Marketplace saya</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Produk dan jasa yang Anda jual di Marketplace. Menghapus produk juga menghapus semua
+              rating bintang yang diberikan pengguna lain.
+            </p>
+            {myProducts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Belum ada produk marketplace.{" "}
+                <a href="/marketplace" className="underline">
+                  Pasang produk pertama Anda ↗
+                </a>
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {myProducts.map((product) => (
+                  <li key={product.id} className="space-y-2 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 gap-3">
+                        {product.hasImage && (
+                          <img
+                            src={`/api/marketplace/${encodeURIComponent(product.id)}/image`}
+                            alt={product.title}
+                            loading="lazy"
+                            className="h-14 w-20 shrink-0 rounded-md object-cover"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">{product.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {product.category} · {new Date(product.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-1 text-xs ${
+                          product.kind === "service"
+                            ? "bg-loss/15 text-loss"
+                            : "bg-profit/15 text-profit"
+                        }`}
+                      >
+                        {product.kind === "service" ? "Jasa" : "Produk Digital"}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold">
+                        {MARKET_PRICE_LABELS[product.priceType] ?? product.priceType}
+                        {product.priceType === "fixed" && ` $${product.priceAmount.toFixed(2)}`}
+                      </span>
+                      {product.contactEnabled && product.contactWhatsapp && (
+                        <span className="text-xs underline">
+                          WhatsApp: {product.contactWhatsapp}
+                        </span>
+                      )}
+                      {product.urlEnabled && product.productUrl && (
+                        <a
+                          href={product.productUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs underline"
+                        >
+                          Product URL ↗
+                        </a>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void removeMarketProduct(product)}
+                      >
+                        Hapus
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>

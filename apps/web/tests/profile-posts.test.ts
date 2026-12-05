@@ -37,17 +37,19 @@ beforeEach(() => {
                   },
                 ],
               }
-            : {
-                profile: {
-                  username: "ekaryan",
-                  role: "member",
-                  created_at: "2026-11-27T00:00:00.000Z",
-                  display_name: "",
-                  bio: "",
-                  avatar_url: null,
-                  banner_url: null,
-                },
-              };
+            : url === "/api/marketplace?mine=1"
+              ? { products: [] }
+              : {
+                  profile: {
+                    username: "ekaryan",
+                    role: "member",
+                    created_at: "2026-11-27T00:00:00.000Z",
+                    display_name: "",
+                    bio: "",
+                    avatar_url: null,
+                    banner_url: null,
+                  },
+                };
       return { ok: true, json: async () => body };
     }),
   );

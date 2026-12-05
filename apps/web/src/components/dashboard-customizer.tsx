@@ -64,7 +64,8 @@ const cardIcons: Record<string, LucideIcon> = {
 };
 
 export function DashboardCustomizer(props: DashboardCustomizerProps) {
-  return (      <Popover.Root open={props.open} onOpenChange={props.onOpenChange}>
+  return (
+    <Popover.Root open={props.open} onOpenChange={props.onOpenChange}>
       <Popover.Trigger asChild>
         <Button type="button" variant="outline" size="sm" className="dashboard-customize-trigger">
           <Settings2 />
@@ -73,8 +74,12 @@ export function DashboardCustomizer(props: DashboardCustomizerProps) {
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
-        <div className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm" />
-        <CustomizerPanel {...props} />
+        {/* Radix mounts this portal with asChild, so the portal accepts exactly one
+            child. Keep the backdrop and the panel inside a single fragment. */}
+        <>
+          <div className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm" />
+          <CustomizerPanel {...props} />
+        </>
       </Popover.Portal>
     </Popover.Root>
   );

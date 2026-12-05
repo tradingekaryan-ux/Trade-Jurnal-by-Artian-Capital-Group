@@ -33,6 +33,19 @@ const ensureTables = async () => {
     )`,
     [],
   );
+  // Tambah kolom baru jika tabel sudah ada dengan skema lama (delivery_type).
+  await sql.unsafe(
+    `alter table marketplace_products add column if not exists contact_enabled integer not null default 0`,
+    [],
+  );
+  await sql.unsafe(
+    `alter table marketplace_products add column if not exists url_enabled integer not null default 0`,
+    [],
+  );
+  await sql.unsafe(
+    `alter table marketplace_products add column if not exists contact_whatsapp text`,
+    [],
+  );
   await sql.unsafe(
     `create table if not exists marketplace_votes (
       id text primary key,

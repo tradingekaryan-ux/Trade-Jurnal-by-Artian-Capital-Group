@@ -1,12 +1,14 @@
 /**
  * Certificate of Rank — 1920×1080, matching the PnL Card & PDF reference style:
- *   - Left column:
+ *   - Left panel (fully filled, modern hierarchy):
  *       ARTIAN Capital Group logo
- *       "Certificate of Rank" (white)
- *       Solid lime-green #7CE810 bar with "Rank #X/Y" (black text)
- *       "Edge Score X" (white)
- *       6-row key-value table (Win%, Profit Factor, Avg Win/Loss, Drawdown, Recovery, Consistency — 0–100)
- *       Handwritten CEO signature "Eka Ryan" + "Pt. Eka Ryan M.."
+ *       "Certificate of Rank" title
+ *       Solid lime #7CE810 rank bar "Rank #X/Y" (black text) + Edge Score hero number
+ *       "JURNAL DI PERINGKAT" — the one journal (mode) whose Edge Score qualified
+ *         this user for the ranking
+ *       6 component stats as a 2×3 grid (Win%, Profit Factor, Avg Win/Loss,
+ *         Drawdown, Recovery, Consistency — 0–100)
+ *       Footer: download date + rank volatility note (no owner name, no signature)
  *   - Right section:
  *       Default candlestick chart OR custom image/video background
  *       Top-right dark translucent glass card with circular avatar + @username + journal + rank
@@ -24,7 +26,6 @@ import {
   drawUserBadge,
   loadArtianFonts,
   loadAvatarImage,
-  loadSignatureFont,
   roundRect,
   downloadBlob,
 } from "./share-image";
@@ -38,6 +39,8 @@ export interface CertificateOptions {
   traderName: string;
   username?: string;
   journalName?: string;
+  /** Jurnal (mode) dengan Edge Score terbaik — yang masuk ranking. */
+  rankedJournal?: string | null;
   avatarUrl?: string | null;
   rank?: string;
   rankNum?: number;
@@ -69,9 +72,8 @@ const coverMedia = (
 };
 
 export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blob> => {
-  const [, , avatarImg, brandIcon] = await Promise.all([
+  const [, avatarImg, brandIcon] = await Promise.all([
     loadArtianFonts(),
-    loadSignatureFont(),
     loadAvatarImage(opt.avatarUrl),
     loadBrandIcon(),
   ]);
@@ -85,6 +87,10 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
 
   const pad = 68;
   const lime = "#7CE810";
+  // Left content column: fills the panel but stops clear of the top-right
+  // user card (x ≥ 1432) and the bottom-right QR tile (x ≥ 1622).
+  const leftW = 1072;
+  const col2X = pad + 540;
 
   // ── 1. Background ─────────────────────────────────────────────────────────
   if (!opt.transparentBackground) {
@@ -106,35 +112,57 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
   } else {
     drawBlackLeftGradient(ctx, W, H, opt.overlayOpacity ?? 0);
   }
+  // Extra solid-left scrim so the full left column stays readable even over a
+  // bright custom background at low overlay opacity.
+  const panel = ctx.createLinearGradient(0, 0, W * 0.62, 0);
+  panel.addColorStop(0, "rgba(0,0,0,0.62)");
+  panel.addColorStop(0.72, "rgba(0,0,0,0.5)");
+  panel.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = panel;
+  ctx.fillRect(0, 0, W * 0.62, H);
 
   // ── 2. ARTIAN Capital Group logo (top-left) ───────────────────────────────
   drawArtianWordmark(ctx, pad, 52, 88, brandIcon);
 
-  // ── 3. Certificate of Rank + Green Rank Bar + Edge Score ──────────────────
+  // ── 3. Title + rank bar + Edge Score hero ─────────────────────────────────
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ffffff";
-  ctx.font = `500 50px ${SANS_FONT}`;
-  ctx.fillText("Certificate of Rank", pad, 238);
+  ctx.font = `600 56px ${SANS_FONT}`;
+  ctx.fillText("Certificate of Rank", pad, 228, leftW);
 
-  const barY = 262,
-    barW = 468,
-    barH = 76;
+  const barY = 256,
+    barW = 540,
+    barH = 100;
   ctx.fillStyle = lime;
-  ctx.fillRect(pad, barY, barW, barH);
+  roundRect(ctx, pad, barY, barW, barH, 16);
+  ctx.fill();
   ctx.fillStyle = "#050608";
-  ctx.font = `600 42px ${SANS_FONT}`;
+  ctx.font = `700 54px ${SANS_FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(opt.rank ?? "Rank #1", pad + barW / 2, barY + barH / 2 + 2);
+  ctx.fillText(opt.rank ?? "Rank #1", pad + barW / 2, barY + barH / 2 + 2, barW - 40);
 
+  const edgeX = pad + barW + 48;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = lime;
+  ctx.font = `600 26px ${SANS_FONT}`;
+  ctx.fillText("EDGE SCORE", edgeX, 294);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `500 48px ${SANS_FONT}`;
-  ctx.fillText(`Edge Score ${opt.edgeScore ?? "—"}`, pad, 412);
+  ctx.font = `700 72px ${SANS_FONT}`;
+  ctx.fillText(opt.edgeScore ?? "—", edgeX, 354);
 
-  // ── 4. Edge Score 6-Component Table (same style as PnL Card) ─────────────
+  // ── 4. The journal (mode) whose Edge Score entered this ranking ───────────
+  const rankedJournal = (opt.rankedJournal ?? opt.journalName ?? "").trim();
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.font = `500 24px ${SANS_FONT}`;
+  ctx.fillText("JURNAL DI PERINGKAT", pad, 424, leftW);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `600 46px ${SANS_FONT}`;
+  ctx.fillText(rankedJournal || "—", pad, 478, leftW);
+
+  // ── 5. Divider + Edge Score 2×3 component grid ────────────────────────────
   const comp = opt.edgeComponents;
   const fmtScore = (v?: number) => (v !== undefined ? `${Math.round(v)} / 100` : "—");
   const rows: Array<{ label: string; value: string }> = [
@@ -146,32 +174,37 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
     { label: "Consistency", value: fmtScore(comp?.consistency) },
   ];
 
-  const rowStartY = 482;
-  const rowGap = 54;
-  const valX = pad + Math.round(W * 0.165);
-  ctx.font = `400 36px ${SANS_FONT}`;
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad, 514);
+  ctx.lineTo(pad + leftW, 514);
+  ctx.stroke();
+
+  const gridTop = 572;
+  const rowGap = 150;
   rows.forEach((row, i) => {
-    const ry = rowStartY + i * rowGap;
+    const x = i % 2 === 0 ? pad : col2X;
+    const ry = gridTop + Math.floor(i / 2) * rowGap;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText(`${row.label}:`, pad, ry);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = `400 26px ${SANS_FONT}`;
+    ctx.fillText(`${row.label}:`, x, ry, 500);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(row.value, valX, ry);
+    ctx.font = `600 44px ${SANS_FONT}`;
+    ctx.fillText(row.value, x, ry + 54, 500);
   });
 
-  // ── 5. Bottom-Left Signature ──────────────────────────────────────────────
+  // ── 6. Footer: download date + note (replaces owner name & signature) ─────
+  const note = "Peringkat dapat berubah setiap kali ada trade baru.";
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `400 100px EkaSignature, "Segoe Script", cursive`;
-  ctx.fillText("Eka Ryan", pad, H - 108);
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.font = `400 24px ${SANS_FONT}`;
+  ctx.fillText(opt.downloadDate ? `${opt.downloadDate} · ${note}` : note, pad, H - 68, leftW);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `400 28px ${SANS_FONT}`;
-  ctx.fillText("Pt. Eka Ryan M..", pad + 98, H - 46);
-
-  // ── 6. Top-Right User Glass Card ──────────────────────────────────────────
+  // ── 7. Top-Right User Glass Card ──────────────────────────────────────────
   const ucW = 420,
     ucH = 148;
   const ucX = W - pad - ucW,
@@ -196,7 +229,7 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
     avatarImg,
   );
 
-  // ── 7. Bottom-Right Crisp QR Code ─────────────────────────────────────────
+  // ── 8. Bottom-Right Crisp QR Code ─────────────────────────────────────────
   const qrSize = 230;
   drawQrTile(ctx, SHARE_SITE_URL, W - pad - qrSize, H - pad - qrSize, qrSize);
 

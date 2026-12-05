@@ -24,7 +24,7 @@ Sumber data: `GET /api/share/data` (hanya akun sendiri). Render memakai `<canvas
 - Default opacity **0%**. Gambar diimpor langsung tampil tanpa menggeser kontrol apa pun; `bgVersion` memaksa preview render ulang dengan state terbaru.
 - Gradient gelap hanya menutup **72% sisi kiri** saat background custom dipakai, sehingga gambar tidak tertutup seluruhnya. Panel kiri tetap gelap agar teks terbaca.
 - Footer wajib pada semua PNG share (jurnal PnL, trade PnL, sertifikat):
-  - kiri bawah: tanda tangan **Eka Ryan** (font `public/fonts/Allura-Regular.ttf`, OFL) + nama cetak **Pt. Eka Ryan M.**
+  - kiri bawah: **tanggal unduhan + catatan "Peringkat dapat berubah setiap kali ada trade baru"** (sertifikat) atau badge user (PnL card).
   - kanan bawah: barcode Code128 (`lib/barcode.ts`) yang meng encodes alamat website + label URL.
 
 ## Perbaikan tanggal

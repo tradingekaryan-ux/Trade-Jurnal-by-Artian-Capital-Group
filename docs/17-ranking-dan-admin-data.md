@@ -27,10 +27,9 @@ Peringkat dihitung ulang dari Supabase pada setiap permintaan, sehingga berubah 
 
 Tombol **Sertifikat** membuka panel pilihan ukuran (**1920×1080** atau **1080×1080**) lalu mengunduh **PNG** yang dirender di browser:
 
-- Peringkat saat unduhan, total peserta, nama jurnal, pemilik, dan Edge Score.
+- Peringkat saat unduhan, total peserta, **nama jurnal yang masuk ranking**, pemilik, dan Edge Score.
 - Statistik: trade selesai, win rate, net P&L, profit factor.
 - **Tanggal dan jam unduhan (UTC) dicetak**, lengkap dengan catatan bahwa peringkat dapat berubah.
-- Di kiri bawah: tanda tangan **Eka Ryan** memakai font `Allura` + nama cetak **Pt. Eka Ryan M.**
 - Di kanan bawah: barcode Code128 yang mengarah ke alamat website, disertai teks URL.
 
 Tidak ada lagi endpoint PDF untuk sertifikat ranking — semua berjalan offline di browser.

@@ -31,6 +31,8 @@ export interface RankingEntry {
   username: string;
   displayName: string;
   journalName: string;
+  /** Label jurnal (mode) dengan Edge Score terbaik — satu-satunya yang masuk ranking. */
+  rankedJournal: string | null;
   role: string;
   avatarUrl: string | null;
   edgeScore: number | null;
@@ -185,52 +187,57 @@ export const getRanking = async (): Promise<RankingEntry[]> => {
     byOwner.set(row.owner_id, list);
   }
 
-  const entries = (users as unknown as { id: string; username: string; role: string }[]).map((user) => {
-    const rows = byOwner.get(user.id) ?? [];
-    const userBalance = balanceMap.get(user.id) ?? 0;
-    const overall = summarize(rows, undefined, userBalance);
-    const profile = profileMap.get(user.id);
-    const modes = [...new Set(rows.map((row) => row.mode))].sort();
+  const entries = (users as unknown as { id: string; username: string; role: string }[]).map(
+    (user) => {
+      const rows = byOwner.get(user.id) ?? [];
+      const userBalance = balanceMap.get(user.id) ?? 0;
+      const overall = summarize(rows, undefined, userBalance);
+      const profile = profileMap.get(user.id);
+      const modes = [...new Set(rows.map((row) => row.mode))].sort();
 
-    // Hitung edge score per mode (jurnal individual)
-    const journalSummaries = modes.map((mode) => {
-      const modeRows = rows.filter((row) => row.mode === mode);
-      return summarize(modeRows, mode, userBalance);
-    });
+      // Hitung edge score per mode (jurnal individual)
+      const journalSummaries = modes.map((mode) => {
+        const modeRows = rows.filter((row) => row.mode === mode);
+        return summarize(modeRows, mode, userBalance);
+      });
 
-    // Ambil edge score TERBAIK dari single jurnal (mode), BUKAN akumulasi semua jurnal
-    const bestJournalEdge = journalSummaries.length > 0
-      ? journalSummaries.reduce(
-          (best, current) =>
-            (current.edgeScore ?? -Infinity) > (best.edgeScore ?? -Infinity) ? current : best,
-          { edgeScore: -Infinity, edgeComponents: null } as JournalSummary,
-        )
-      : { edgeScore: null, edgeComponents: null } as JournalSummary;
+      // Ambil edge score TERBAIK dari single jurnal (mode), BUKAN akumulasi semua jurnal
+      const bestJournalEdge =
+        journalSummaries.length > 0
+          ? journalSummaries.reduce(
+              (best, current) =>
+                (current.edgeScore ?? -Infinity) > (best.edgeScore ?? -Infinity) ? current : best,
+              { label: "", edgeScore: -Infinity, edgeComponents: null } as JournalSummary,
+            )
+          : ({ label: "", edgeScore: null, edgeComponents: null } as JournalSummary);
 
-    return {
-      rank: 0,
-      userId: user.id,
-      username: user.username,
-      displayName: profile?.display_name || "",
-      journalName: profile?.journal_name || `Jurnal ${user.username}`,
-      role: user.role,
-      avatarUrl: profile?.avatar_url ?? null,
-      // Gunakan edge score terbaik dari single jurnal, bukan akumulasi semua jurnal
-      edgeScore: bestJournalEdge.edgeScore === -Infinity ? null : bestJournalEdge.edgeScore,
-      edgeComponents: bestJournalEdge.edgeComponents,
-      netPnl: overall.netPnl,
-      totalTrades: overall.trades,
-      closedTrades: overall.closed,
-      wins: overall.wins,
-      losses: overall.losses,
-      winRate: overall.winRate,
-      profitFactor: overall.profitFactor,
-      expectancy: overall.expectancy,
-      maxDrawdownPct: null,
-      lastTradeAt: overall.lastTradeAt,
-      journals: journalSummaries,
-    } satisfies RankingEntry;
-  });
+      return {
+        rank: 0,
+        userId: user.id,
+        username: user.username,
+        displayName: profile?.display_name || "",
+        journalName: profile?.journal_name || `Jurnal ${user.username}`,
+        // Nama jurnal (mode) yang score-nya dipakai di ranking/sertifikat.
+        rankedJournal: bestJournalEdge.label || null,
+        role: user.role,
+        avatarUrl: profile?.avatar_url ?? null,
+        // Gunakan edge score terbaik dari single jurnal, bukan akumulasi semua jurnal
+        edgeScore: bestJournalEdge.edgeScore === -Infinity ? null : bestJournalEdge.edgeScore,
+        edgeComponents: bestJournalEdge.edgeComponents,
+        netPnl: overall.netPnl,
+        totalTrades: overall.trades,
+        closedTrades: overall.closed,
+        wins: overall.wins,
+        losses: overall.losses,
+        winRate: overall.winRate,
+        profitFactor: overall.profitFactor,
+        expectancy: overall.expectancy,
+        maxDrawdownPct: null,
+        lastTradeAt: overall.lastTradeAt,
+        journals: journalSummaries,
+      } satisfies RankingEntry;
+    },
+  );
 
   entries.sort(
     (a, b) =>

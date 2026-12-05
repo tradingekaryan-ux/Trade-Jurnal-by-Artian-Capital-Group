@@ -25,7 +25,7 @@ export interface ShareStatEx extends ShareStat {
 
 export interface ShareImageOptions {
   size: ShareSize;
-  mode?: "pnl" | "post" | "certificate";
+  mode?: "pnl" | "post";
   title: string;
   highlightText?: string;
   pnlValue?: number;
@@ -123,22 +123,6 @@ export const loadArtianFonts = (): Promise<void> => {
     })();
   }
   return artianFontsPromise;
-};
-
-let sigFontPromise: Promise<void> | null = null;
-export const loadSignatureFont = (): Promise<void> => {
-  if (typeof document === "undefined") return Promise.resolve();
-  if (!sigFontPromise) {
-    sigFontPromise = (async () => {
-      try {
-        const face = new FontFace("EkaSignature", "url(/fonts/Allura-Regular.ttf)");
-        document.fonts.add(await face.load());
-      } catch {
-        /* ignore */
-      }
-    })();
-  }
-  return sigFontPromise;
 };
 
 // ─── Primitives ───────────────────────────────────────────────────────────────
@@ -558,11 +542,8 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
       ctx.textBaseline = "middle";
       ctx.fillText(pText, cardX + ip + 18, py + ph / 2 + 1);
     }
-  } else if (options.mode === "certificate") {
-    // ── Certificate of Rank (PDF Page 3 style) ──────────────────────────────
-    renderCertificateContent(ctx, options, W, H, pad, isLandscape, avatarImg, accent);
   } else {
-    // ── PnL Share Layout — exact PDF replica (Pages 1 & 2) ──────────────────
+    // ── PnL Share Layout ─────────────────────────────────────────────────────
     renderPnlContent(ctx, options, W, H, pad, isLandscape, avatarImg, accent);
   }
 
@@ -575,6 +556,13 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
   );
 };
 
+/**
+ * PnL card (per trade / daily / weekly / monthly / yearly / all time / journal):
+ * the left side is fully filled with a modern hierarchy —
+ *   Title (64px) → full-width rounded highlight bar with the hero number (96px)
+ *   → 2×2 stat grid (labels 26px uppercase, values 52px).
+ * The bottom-left user badge stays clear of the grid.
+ */
 function renderPnlContent(
   ctx: CanvasRenderingContext2D,
   options: ShareImageOptions,
@@ -586,44 +574,63 @@ function renderPnlContent(
   accent: string,
 ): void {
   const pnlStat = options.stats.find((s) => s.type === "pnl") ?? options.stats[0];
+  const leftW = isLandscape ? Math.round(W * 0.56) : W - pad * 2;
 
-  // ── Title: BUY/SELL – SYMBOL ──────────────────────────────────────────────
+  // ── Extra solid-left scrim so text stays readable over bright backgrounds ─
+  const panel = ctx.createLinearGradient(0, 0, W * (isLandscape ? 0.6 : 0.95), 0);
+  panel.addColorStop(0, "rgba(0,0,0,0.5)");
+  panel.addColorStop(0.75, "rgba(0,0,0,0.34)");
+  panel.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = panel;
+  ctx.fillRect(0, 0, W * (isLandscape ? 0.6 : 0.95), H);
+
+  // ── 1. Title ──────────────────────────────────────────────────────────────
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ffffff";
-  const titleFontSize = Math.round(H * (isLandscape ? 0.07 : 0.058));
-  ctx.font = `600 ${titleFontSize}px ${SANS_FONT}`;
-  ctx.fillText(options.title.toUpperCase().slice(0, 26), pad, H * 0.3);
+  ctx.font = `600 ${isLandscape ? 64 : 54}px ${SANS_FONT}`;
+  const titleY = Math.round(H * 0.245);
+  ctx.fillText(options.title.toUpperCase().slice(0, 26), pad, titleY, leftW);
 
-  // ── Solid lime/red highlight bar ──────────────────────────────────────────
-  const barY = H * 0.4;
-  const barW = W * (isLandscape ? 0.3 : 0.6);
-  const barH = H * 0.095;
+  // ── 2. Highlight bar — full-width rounded panel with the hero number ──────
+  const barY = titleY + Math.round(H * 0.04);
+  const barH = Math.round(H * 0.15);
   ctx.fillStyle = accent;
-  ctx.fillRect(pad, barY, barW, barH);
+  roundRect(ctx, pad, barY, leftW, barH, Math.round(H * 0.026));
+  ctx.fill();
 
   const hlText = options.highlightText ?? pnlStat?.value ?? "+$0.00";
   ctx.fillStyle = "#050608";
   ctx.font = `700 ${Math.round(barH * 0.62)}px ${SANS_FONT}`;
-  ctx.textAlign = "center";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(hlText.slice(0, 24), pad + barW / 2, barY + barH / 2 + 1, barW - 24);
+  ctx.fillText(
+    hlText.slice(0, 24),
+    pad + Math.round(barH * 0.28),
+    barY + barH / 2 + 2,
+    leftW - Math.round(barH * 0.56),
+  );
 
-  // ── 2-column Key-Value Rows ───────────────────────────────────────────────
-  const tableStats = options.stats.filter((s) => s.type !== "pnl").slice(0, 4);
-  const rowStartY = H * 0.58;
-  const rowH = H * 0.075;
-  const valX = pad + W * (isLandscape ? 0.16 : 0.3);
-  const statFont = `400 ${Math.round(H * 0.04)}px ${SANS_FONT}`;
+  // ── 3. Stat grid — 2 columns × 2 rows (pnl stat lives in the bar) ─────────
+  const gridStats = options.stats.filter((s) => s.type !== "pnl").slice(0, 4);
+  const gap = Math.round(W * 0.03);
+  const colW = Math.floor((leftW - gap) / 2);
+  const gridTop = barY + barH + Math.round(H * 0.075);
+  const rowGap = Math.round(H * 0.175);
 
-  tableStats.forEach((st, i) => {
-    const ry = rowStartY + i * rowH;
+  gridStats.forEach((st, i) => {
+    const x = pad + (i % 2) * (colW + gap);
+    const ry = gridTop + Math.floor(i / 2) * rowGap;
+
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = statFont;
-    ctx.fillText(st.label.slice(0, 14), pad, ry);
-    ctx.fillText(st.value.slice(0, 26), valX, ry, W * 0.35);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = `500 ${Math.round(H * 0.024)}px ${SANS_FONT}`;
+    ctx.fillText(st.label.toUpperCase().slice(0, 16), x, ry, colW);
+
+    ctx.fillStyle = st.type === "factor" ? accent : "#ffffff";
+    ctx.font = `600 ${Math.round(H * 0.048)}px ${SANS_FONT}`;
+    ctx.fillText(st.value.slice(0, 26), x, ry + Math.round(H * 0.058), colW);
   });
 
   // ── Bottom-left user badge ────────────────────────────────────────────────
@@ -633,93 +640,6 @@ function renderPnlContent(
     pad,
     H - pad - avSize,
     avSize,
-    options.username ?? "@username",
-    options.journalName ?? "Nama Jurnal",
-    options.rankText ?? "",
-    accent,
-    avatarImg,
-  );
-}
-
-function renderCertificateContent(
-  ctx: CanvasRenderingContext2D,
-  options: ShareImageOptions,
-  W: number,
-  H: number,
-  pad: number,
-  isLandscape: boolean,
-  avatarImg: HTMLImageElement | null,
-  accent: string,
-): void {
-  // ── Certificate of Rank ───────────────────────────────────────────────────
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `500 ${Math.round(H * 0.05)}px ${SANS_FONT}`;
-  ctx.fillText("Certificate of Rank", pad, H * 0.235);
-
-  const barY = H * 0.275;
-  const barW = W * (isLandscape ? 0.28 : 0.45);
-  const barH = H * 0.085;
-  ctx.fillStyle = accent;
-  ctx.fillRect(pad, barY, barW, barH);
-  ctx.fillStyle = "#050608";
-  ctx.font = `600 ${Math.round(barH * 0.65)}px ${SANS_FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(options.rankText ?? "Rank #1", pad + barW / 2, barY + barH / 2 + 1);
-
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `500 ${Math.round(H * 0.05)}px ${SANS_FONT}`;
-  ctx.fillText(
-    `Edge Score ${options.stats.find((s) => s.label === "Edge Score")?.value ?? "—"}`,
-    pad,
-    H * 0.405,
-  );
-
-  // ── Stats rows ────────────────────────────────────────────────────────────
-  const rowStartY = H * 0.5;
-  const rowH = H * 0.07;
-  const statFont = `400 ${Math.round(H * 0.036)}px ${SANS_FONT}`;
-  options.stats.slice(0, 5).forEach((st, i) => {
-    const ry = rowStartY + i * rowH;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = statFont;
-    ctx.fillText(st.label.slice(0, 16), pad, ry);
-    ctx.fillText(st.value.slice(0, 24), pad + W * 0.22, ry, W * 0.25);
-  });
-
-  // ── Bottom-left signature ─────────────────────────────────────────────────
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `400 ${Math.round(H * 0.1)}px EkaSignature, "Segoe Script", cursive`;
-  ctx.fillText("Eka Ryan", pad, H - pad - 30);
-
-  ctx.fillStyle = "rgba(255,255,255,0.92)";
-  ctx.font = `400 ${Math.round(H * 0.03)}px ${SANS_FONT}`;
-  ctx.fillText("Pt. Eka Ryan M..", pad + Math.round(H * 0.12), H - pad + 12);
-
-  // ── Top-right user badge (glass card) ─────────────────────────────────────
-  const ucW = W * 0.2,
-    ucH = H * 0.135;
-  const ucX = W - pad - ucW,
-    ucY = pad;
-  ctx.fillStyle = "rgba(12, 15, 20, 0.72)";
-  roundRect(ctx, ucX, ucY, ucW, ucH, 20);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, ucX, ucY, ucW, ucH, 20);
-  ctx.stroke();
-
-  drawUserBadge(
-    ctx,
-    ucX + Math.round(ucW * 0.05),
-    ucY + Math.round(ucH * 0.1),
-    Math.round(ucH * 0.75),
     options.username ?? "@username",
     options.journalName ?? "Nama Jurnal",
     options.rankText ?? "",

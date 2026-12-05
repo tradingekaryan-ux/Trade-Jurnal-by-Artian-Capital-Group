@@ -37,6 +37,8 @@ interface Entry {
   username: string;
   displayName: string;
   journalName: string;
+  /** Jurnal (mode) dengan Edge Score terbaik — yang dicetak di sertifikat. */
+  rankedJournal: string | null;
   avatarUrl: string | null;
   role: string;
   edgeScore: number | null;
@@ -113,6 +115,7 @@ export default function RankingPage() {
       traderName: entry.displayName || entry.username,
       username: `@${entry.username}`,
       journalName: entry.journalName,
+      rankedJournal: entry.rankedJournal,
       avatarUrl: entry.avatarUrl,
       rank: `Rank #${entry.rank}/${entries.length}`,
       rankNum: entry.rank,

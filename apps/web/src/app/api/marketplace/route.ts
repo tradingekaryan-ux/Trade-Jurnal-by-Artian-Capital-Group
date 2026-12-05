@@ -6,7 +6,6 @@ import { uploadImage, MAX_IMAGE_BYTES } from "@/lib/imgdb";
 import { canEditPromo, isUserRole } from "@/lib/roles";
 
 const PRICE_TYPES: readonly string[] = ["free", "fixed", "hidden", "negotiable"];
-const DELIVERY_TYPES: readonly string[] = ["contact", "url"];
 const KINDS: readonly string[] = ["product", "service"];
 
 const validUrl = (value: string) => {
@@ -18,13 +17,10 @@ const validUrl = (value: string) => {
   }
 };
 
-const validEmail = (value: string) => {
-  try {
-    const email = new URL(`mailto:${value}`);
-    return email.hostname.includes(".");
-  } catch {
-    return false;
-  }
+const validWhatsApp = (value: string) => {
+  // Nomor WhatsApp: digit, spasi, +, -, (, ). Minimal 8 digit.
+  const digits = value.replace(/[^0-9]/g, "");
+  return digits.length >= 8 && digits.length <= 15;
 };
 
 const imageFilePresent = (form: FormData, index: number) => {
@@ -32,8 +28,7 @@ const imageFilePresent = (form: FormData, index: number) => {
   return file instanceof File && file.size > 0;
 };
 
-export const GET = handler(async (request: Request) => {
-  // Pastikan tabel ada di PostgreSQL (bootstrap SQLite tidak menjangkau Supabase PG).
+const ensureTables = async () => {
   await sql.unsafe(
     `create table if not exists marketplace_products (
       id text primary key,
@@ -44,10 +39,10 @@ export const GET = handler(async (request: Request) => {
       category text not null default 'indicator',
       price_type text not null default 'free',
       price_amount real not null default 0,
-      delivery_type text not null default 'contact',
-      contact_email text,
-      product_url text,
+      contact_enabled integer not null default 0,
       url_enabled integer not null default 0,
+      contact_whatsapp text,
+      product_url text,
       cover_image_url text,
       cover_image_name text,
       image_2_url text,
@@ -94,11 +89,14 @@ export const GET = handler(async (request: Request) => {
     `create index if not exists marketplace_votes_product on marketplace_votes (product_id)`,
     [],
   );
+};
+
+export const GET = handler(async (request: Request) => {
+  await ensureTables();
 
   const { searchParams } = new URL(request.url);
   const kind = searchParams.get("kind");
   const priceType = searchParams.get("priceType");
-  const deliveryType = searchParams.get("deliveryType");
   const userId = searchParams.get("userId");
   const mine = searchParams.get("mine") === "1";
 
@@ -112,10 +110,6 @@ export const GET = handler(async (request: Request) => {
   if (priceType && PRICE_TYPES.includes(priceType)) {
     conditions.push(`m.price_type = $${paramValues.length + 1}`);
     paramValues.push(priceType);
-  }
-  if (deliveryType && DELIVERY_TYPES.includes(deliveryType)) {
-    conditions.push(`m.delivery_type = $${paramValues.length + 1}`);
-    paramValues.push(deliveryType);
   }
   if (userId) {
     conditions.push(`m.user_id = $${paramValues.length + 1}`);
@@ -132,8 +126,9 @@ export const GET = handler(async (request: Request) => {
 
   const rows = await sql.unsafe(
     `select m.id, m.user_id, u.username as author, u.role as author_role, m.kind, m.title, m.description,
-           m.category, m.price_type, m.price_amount, m.delivery_type, m.contact_email, m.product_url,
-           m.url_enabled, m.cover_image_url, m.cover_image_name, m.image_2_url, m.image_2_name,
+           m.category, m.price_type, m.price_amount, m.contact_enabled, m.url_enabled,
+           m.contact_whatsapp, m.product_url,
+           m.cover_image_url, m.cover_image_name, m.image_2_url, m.image_2_name,
            m.image_3_url, m.image_3_name, m.image_4_url, m.image_4_name, m.image_5_url, m.image_5_name,
            m.created_at, m.updated_at
     from marketplace_products m join users u on m.user_id = u.id
@@ -153,10 +148,10 @@ export const GET = handler(async (request: Request) => {
       category: row.category as string,
       priceType: row.price_type as string,
       priceAmount: Number(row.price_amount),
-      deliveryType: row.delivery_type as string,
-      contactEmail: (row.contact_email as string) ?? null,
-      productUrl: (row.product_url as string) ?? null,
+      contactEnabled: Boolean(row.contact_enabled),
       urlEnabled: Boolean(row.url_enabled),
+      contactWhatsapp: (row.contact_whatsapp as string) ?? null,
+      productUrl: (row.product_url as string) ?? null,
       coverImageUrl: (row.cover_image_url as string) ?? null,
       coverImageName: (row.cover_image_name as string) ?? null,
       images: [
@@ -172,50 +167,8 @@ export const GET = handler(async (request: Request) => {
 });
 
 export const POST = handler(async (request: Request) => {
-  await sql.unsafe(
-    `create table if not exists marketplace_products (
-      id text primary key,
-      user_id text not null references users(id) on delete cascade,
-      kind text not null default 'product',
-      title text not null,
-      description text not null default '',
-      category text not null default 'indicator',
-      price_type text not null default 'free',
-      price_amount real not null default 0,
-      delivery_type text not null default 'contact',
-      contact_email text,
-      product_url text,
-      url_enabled integer not null default 0,
-      cover_image_url text,
-      cover_image_name text,
-      image_2_url text,
-      image_2_name text,
-      image_3_url text,
-      image_3_name text,
-      image_4_url text,
-      image_4_name text,
-      image_5_url text,
-      image_5_name text,
-      created_at text not null,
-      updated_at text not null
-    )`,
-    [],
-  );
-  await sql.unsafe(
-    `create table if not exists marketplace_votes (
-      id text primary key,
-      product_id text not null references marketplace_products(id) on delete cascade,
-      user_id text not null references users(id) on delete cascade,
-      value integer not null check (value >= 1 and value <= 5),
-      created_at text not null,
-      updated_at text not null
-    )`,
-    [],
-  );
-  await sql.unsafe(
-    `create unique index if not exists marketplace_vote_unique on marketplace_votes (product_id, user_id)`,
-    [],
-  );
+  await ensureTables();
+
   const user = await currentUser();
   requireValue(Boolean(user), "Unauthorized.");
 
@@ -228,12 +181,10 @@ export const POST = handler(async (request: Request) => {
     ? String(form.get("priceType"))
     : "free";
   const priceAmount = Number(form.get("priceAmount") ?? 0);
-  const deliveryType = DELIVERY_TYPES.includes(String(form.get("deliveryType")))
-    ? String(form.get("deliveryType"))
-    : "contact";
-  const contactEmail = String(form.get("contactEmail") ?? "").trim();
-  const productUrl = String(form.get("productUrl") ?? "").trim();
+  const contactEnabled = form.get("contactEnabled") === "true";
   const urlEnabled = form.get("urlEnabled") === "true";
+  const contactWhatsapp = String(form.get("contactWhatsapp") ?? "").trim();
+  const productUrl = String(form.get("productUrl") ?? "").trim();
 
   requireValue(title.length >= 2 && title.length <= 160, "Judul harus 2–160 karakter.");
   requireValue(description.length <= 4000, "Deskripsi maksimal 4000 karakter.");
@@ -245,11 +196,20 @@ export const POST = handler(async (request: Request) => {
     requireValue(priceAmount >= 0, "Harga tidak valid.");
   }
 
-  if (deliveryType === "url") {
-    requireValue(!productUrl || validUrl(productUrl), "URL produk harus http:// atau https://.");
-    requireValue(!urlEnabled || productUrl.length > 0, "Isi URL produk sebelum mengaktifkannya.");
-  } else {
-    requireValue(!contactEmail || validEmail(contactEmail), "Email kontak tidak valid.");
+  // Setidaknya satu delivery opsi harus aktif.
+  requireValue(contactEnabled || urlEnabled, "Pilih setidaknya satu opsi pengiriman.");
+
+  if (contactEnabled) {
+    requireValue(
+      contactWhatsapp.length > 0,
+      "Isi nomor WhatsApp sebelum mengaktifkan Hubungi Penjual.",
+    );
+    requireValue(validWhatsApp(contactWhatsapp), "Nomor WhatsApp tidak valid.");
+  }
+
+  if (urlEnabled) {
+    requireValue(productUrl.length > 0, "Isi Product URL sebelum mengaktifkannya.");
+    requireValue(validUrl(productUrl), "Product URL harus http:// atau https://.");
   }
 
   // Cover image (image1) wajib.
@@ -278,14 +238,14 @@ export const POST = handler(async (request: Request) => {
 
   await sql`insert into marketplace_products
     (id, user_id, kind, title, description, category, price_type, price_amount,
-     delivery_type, contact_email, product_url, url_enabled,
+     contact_enabled, url_enabled, contact_whatsapp, product_url,
      cover_image_url, cover_image_name,
      image_2_url, image_2_name, image_3_url, image_3_name,
      image_4_url, image_4_name, image_5_url, image_5_name,
      created_at, updated_at)
     values (${id}, ${user!.id}, ${kind}, ${title}, ${description}, ${category},
-      ${priceType}, ${priceAmount}, ${deliveryType},
-      ${contactEmail || null}, ${productUrl || null}, ${urlEnabled},
+      ${priceType}, ${priceAmount}, ${contactEnabled ? 1 : 0}, ${urlEnabled ? 1 : 0},
+      ${contactWhatsapp || null}, ${productUrl || null},
       ${cover?.url ?? null}, ${cover?.name ?? null},
       ${img2?.url ?? null}, ${img2?.name ?? null},
       ${img3?.url ?? null}, ${img3?.name ?? null},
@@ -307,10 +267,10 @@ export const PATCH = handler(async (request: Request) => {
     kind?: string;
     priceType?: string;
     priceAmount?: number;
-    deliveryType?: string;
-    contactEmail?: string;
-    productUrl?: string;
+    contactEnabled?: boolean;
     urlEnabled?: boolean;
+    contactWhatsapp?: string;
+    productUrl?: string;
   };
   requireValue(typeof body.id === "string", "Produk id diperlukan.");
   const rows =
@@ -340,16 +300,12 @@ export const PATCH = handler(async (request: Request) => {
   if (body.priceType !== undefined)
     add("price_type", PRICE_TYPES.includes(body.priceType) ? body.priceType : "free");
   if (body.priceAmount !== undefined) add("price_amount", Number(body.priceAmount));
-  if (body.deliveryType !== undefined)
-    add(
-      "delivery_type",
-      DELIVERY_TYPES.includes(body.deliveryType) ? body.deliveryType : "contact",
-    );
-  if (body.contactEmail !== undefined)
-    add("contact_email", body.contactEmail.trim().slice(0, 200) || null);
+  if (body.contactEnabled !== undefined) add("contact_enabled", body.contactEnabled ? 1 : 0);
+  if (body.urlEnabled !== undefined) add("url_enabled", body.urlEnabled ? 1 : 0);
+  if (body.contactWhatsapp !== undefined)
+    add("contact_whatsapp", body.contactWhatsapp.trim().slice(0, 20) || null);
   if (body.productUrl !== undefined)
     add("product_url", body.productUrl.trim().slice(0, 500) || null);
-  if (body.urlEnabled !== undefined) add("url_enabled", body.urlEnabled ? 1 : 0);
 
   if (updates.length > 0) {
     const setClause = updates.join(", ");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,17 +11,12 @@ import { useToast } from "@/components/ui/toast";
 
 const KINDS: readonly string[] = ["product", "service"];
 const PRICE_TYPES: readonly string[] = ["free", "fixed", "hidden", "negotiable"];
-const DELIVERY_TYPES: readonly string[] = ["contact", "url"];
 
 const PRICE_LABELS: Record<string, string> = {
   free: "Gratis",
   fixed: "Fixed",
   hidden: "Dirahasiakan",
   negotiable: "Bisa nego",
-};
-const DELIVERY_LABELS: Record<string, string> = {
-  contact: "Hubungi Penjual",
-  url: "Product URL",
 };
 const KIND_LABELS: Record<string, string> = {
   product: "Produk Digital",
@@ -39,10 +34,10 @@ interface MarketProduct {
   category: string;
   priceType: "free" | "fixed" | "hidden" | "negotiable";
   priceAmount: number;
-  deliveryType: "contact" | "url";
-  contactEmail: string | null;
-  productUrl: string | null;
+  contactEnabled: boolean;
   urlEnabled: boolean;
+  contactWhatsapp: string | null;
+  productUrl: string | null;
   coverImageUrl: string | null;
   coverImageName: string | null;
   images: Array<{ url: string; name: string }>;
@@ -72,15 +67,14 @@ export default function MarketplacePage() {
   const [kind, setKind] = useState("product");
   const [priceType, setPriceType] = useState<"free" | "fixed" | "hidden" | "negotiable">("free");
   const [priceAmount, setPriceAmount] = useState(0);
-  const [deliveryType, setDeliveryType] = useState<"contact" | "url">("contact");
-  const [contactEmail, setContactEmail] = useState("");
-  const [productUrl, setProductUrl] = useState("");
+  const [contactEnabled, setContactEnabled] = useState(false);
   const [urlEnabled, setUrlEnabled] = useState(false);
+  const [contactWhatsapp, setContactWhatsapp] = useState("");
+  const [productUrl, setProductUrl] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeStars, setActiveStars] = useState<Record<string, number>>({});
 
   const loadVotes = (items: MarketProduct[]) => {
     if (items.length === 0) {
@@ -124,10 +118,10 @@ export default function MarketplacePage() {
       form.set("kind", kind);
       form.set("priceType", priceType);
       form.set("priceAmount", String(priceAmount));
-      form.set("deliveryType", deliveryType);
-      form.set("contactEmail", contactEmail);
-      form.set("productUrl", productUrl);
+      form.set("contactEnabled", String(contactEnabled));
       form.set("urlEnabled", String(urlEnabled));
+      form.set("contactWhatsapp", contactWhatsapp);
+      form.set("productUrl", productUrl);
       images.forEach((file, index) => form.set(`image${index + 1}`, file));
       const response = await fetch("/api/marketplace", { method: "POST", body: form });
       const body = await response.json();
@@ -138,10 +132,10 @@ export default function MarketplacePage() {
       setKind("product");
       setPriceType("free");
       setPriceAmount(0);
-      setDeliveryType("contact");
-      setContactEmail("");
-      setProductUrl("");
+      setContactEnabled(false);
       setUrlEnabled(false);
+      setContactWhatsapp("");
+      setProductUrl("");
       setImages([]);
       showToast({ title: "Produk berhasil diposting.", variant: "success" });
       load();
@@ -167,7 +161,6 @@ export default function MarketplacePage() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Gagal memberi bintang.");
       setVotes((current) => ({ ...current, [product.id]: body as MarketVoteSummary }));
-      setActiveStars((current) => ({ ...current, [product.id]: value }));
       showToast({ title: "Bintang tersimpan.", variant: "success" });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal memberi bintang.");
@@ -182,7 +175,7 @@ export default function MarketplacePage() {
   const copy = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setMessage("Email kontak disalin.");
+      setMessage("Nomor WhatsApp disalin.");
     } catch {
       setError("Gagal menyalin. Salin manual saja.");
     }
@@ -194,15 +187,20 @@ export default function MarketplacePage() {
     return "outline";
   };
 
+  const whatsappLink = (number: string) => {
+    const digits = number.replace(/[^0-9]/g, "");
+    return `https://wa.me/${digits}`;
+  };
+
   return (
     <div>
       <FilterBar title="Marketplace" />
       <div className="mx-auto max-w-5xl space-y-4 p-4">
         <p className="text-sm text-muted-foreground">
           Jual beli produk digital trading (EA, Cbot, Indicator, dll.) dan jasa. Produk disertai
-          maksimal 5 gambar (gambar pertama wajib sebagai cover). Penjual dapat mengaktifkan Product
-          URL agar pembeli bisa mengunduh langsung. Untuk kontak langsung, pilih "Hubungi Penjual".
-          Untuk mengedit atau menghapus produk Anda sendiri, buka halaman{" "}
+          maksimal 5 gambar (gambar pertama wajib sebagai cover). Penjual dapat mengaktifkan
+          "Hubungi Penjual" (WhatsApp) dan/atau "Product URL" (unduhan langsung). Keduanya bisa
+          aktif bersamaan. Untuk mengedit atau menghapus produk Anda sendiri, buka halaman{" "}
           <a href="/profile" className="underline">
             Profile
           </a>
@@ -277,38 +275,44 @@ export default function MarketplacePage() {
                   />
                 </div>
               )}
-              <div className="space-y-1">
-                <Label htmlFor="market-delivery-type">Pengiriman</Label>
-                <select
-                  id="market-delivery-type"
-                  value={deliveryType}
-                  onChange={(e) => setDeliveryType(e.target.value as "contact" | "url")}
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {DELIVERY_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {DELIVERY_LABELS[t]}
-                    </option>
-                  ))}
-                </select>
+            </div>
+            <div className="space-y-1">
+              <Label>Opsi Pengiriman (bisa pilih keduanya)</Label>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={contactEnabled}
+                    onChange={(e) => setContactEnabled(e.target.checked)}
+                  />
+                  <Label>Aktifkan Hubungi Penjual (WhatsApp)</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={urlEnabled}
+                    onChange={(e) => setUrlEnabled(e.target.checked)}
+                  />
+                  <Label>Aktifkan Product URL</Label>
+                </div>
               </div>
             </div>
-            {deliveryType === "contact" && (
+            {contactEnabled && (
               <div className="space-y-1">
-                <Label htmlFor="market-contact-email">Email Kontak (opsional)</Label>
+                <Label htmlFor="market-contact-whatsapp">Nomor WhatsApp</Label>
                 <Input
-                  id="market-contact-email"
-                  type="email"
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="penjual@example.com"
+                  id="market-contact-whatsapp"
+                  type="tel"
+                  value={contactWhatsapp}
+                  onChange={(e) => setContactWhatsapp(e.target.value)}
+                  placeholder="081234567890"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Pengguna akan diarahkan untuk menghubungi Anda melalui email ini.
+                  Pengguna akan diarahkan ke WhatsApp Anda untuk kontak langsung.
                 </p>
               </div>
             )}
-            {deliveryType === "url" && (
+            {urlEnabled && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor="market-product-url">Product URL</Label>
@@ -320,15 +324,13 @@ export default function MarketplacePage() {
                     placeholder="https://..."
                   />
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={urlEnabled}
-                      onChange={(e) => setUrlEnabled(e.target.checked)}
-                    />
-                    <Label>Aktifkan unduhan langsung</Label>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={urlEnabled}
+                    onChange={(e) => setUrlEnabled(e.target.checked)}
+                  />
+                  <Label>Aktifkan unduhan langsung</Label>
                 </div>
               </div>
             )}
@@ -391,7 +393,12 @@ export default function MarketplacePage() {
             )}
             <Button
               onClick={submit}
-              disabled={busy || title.trim().length < 2 || images.length === 0}
+              disabled={
+                busy ||
+                title.trim().length < 2 ||
+                images.length === 0 ||
+                (!contactEnabled && !urlEnabled)
+              }
             >
               {busy ? "Memposting…" : "Posting produk"}
             </Button>
@@ -443,22 +450,19 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-muted-foreground">
-                        Pengiriman: {DELIVERY_LABELS[product.deliveryType]}
-                      </span>
-                      {product.deliveryType === "contact" && product.contactEmail && (
-                        <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-muted-foreground">Pengiriman:</span>
+                      <div className="flex flex-wrap gap-1">
+                        {product.contactEnabled && product.contactWhatsapp && (
                           <span
-                            className="text-xs underline"
-                            onClick={() => void copy(product.contactEmail!)}
+                            className="text-xs flex items-center gap-1 underline cursor-pointer"
+                            onClick={() => {
+                              window.open(whatsappLink(product.contactWhatsapp!), "_blank");
+                            }}
                           >
-                            {product.contactEmail}
+                            WhatsApp: {product.contactWhatsapp}
                           </span>
-                        </div>
-                      )}
-                      {product.deliveryType === "url" &&
-                        product.urlEnabled &&
-                        product.productUrl && (
+                        )}
+                        {product.urlEnabled && product.productUrl && (
                           <a
                             href={product.productUrl}
                             target="_blank"
@@ -468,51 +472,63 @@ export default function MarketplacePage() {
                             Unduh sekarang ↗
                           </a>
                         )}
+                      </div>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 border-t pt-2">
-                    {summary ? (
-                      <>
-                        <span className="text-xs text-muted-foreground">
-                          Rating: {summary.average.toFixed(1)} ({summary.count} bintang)
-                        </span>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Button
-                            key={star}
-                            size="sm"
-                            variant={starFill(summary, star)}
-                            disabled={!session?.authenticated}
-                            onClick={() => void vote(product, star)}
-                            className="h-6 w-6 p-0 text-[10px]"
-                          >
-                            ★
-                          </Button>
-                        ))}
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-xs text-muted-foreground">
-                          Rating: Belum ada rating
-                        </span>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Button
-                            key={star}
-                            size="sm"
-                            variant="outline"
-                            disabled={!session?.authenticated}
-                            onClick={() => void vote(product, star)}
-                            className="h-6 w-6 p-0 text-[10px]"
-                          >
-                            ★
-                          </Button>
-                        ))}
-                      </>
-                    )}
-                    {!session?.authenticated && (
-                      <span className="text-xs text-muted-foreground">
-                        Login untuk memberi rating.
-                      </span>
-                    )}
+                    {(() => {
+                      const summary = votes[product.id];
+                      if (!summary || summary.count === 0) {
+                        return (
+                          <>
+                            <span className="text-xs text-muted-foreground">
+                              Rating: Belum ada rating
+                            </span>
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Button
+                                key={star}
+                                size="sm"
+                                variant="outline"
+                                disabled={!session?.authenticated}
+                                onClick={() => void vote(product, star)}
+                                className="h-6 w-6 p-0 text-[10px]"
+                              >
+                                ★
+                              </Button>
+                            ))}
+                            {!session?.authenticated && (
+                              <span className="text-xs text-muted-foreground">
+                                Login untuk memberi rating.
+                              </span>
+                            )}
+                          </>
+                        );
+                      }
+                      return (
+                        <>
+                          <span className="text-xs text-muted-foreground">
+                            Rating: {summary.average.toFixed(1)} ({summary.count} bintang)
+                          </span>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Button
+                              key={star}
+                              size="sm"
+                              variant={starFill(summary, star)}
+                              disabled={!session?.authenticated}
+                              onClick={() => void vote(product, star)}
+                              className="h-6 w-6 p-0 text-[10px]"
+                            >
+                              ★
+                            </Button>
+                          ))}
+                          {!session?.authenticated && (
+                            <span className="text-xs text-muted-foreground">
+                              Login untuk memberi rating.
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </CardContent>
               </Card>

@@ -16,6 +16,9 @@ data/
 *.db-wal
 *.db-shm
 
+# Jangan abaikan route API share data (bukan direktori data lokal)
+!apps/web/src/app/api/share/data/route.ts
+
 # env
 .env
 .env.local

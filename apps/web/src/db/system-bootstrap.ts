@@ -90,47 +90,6 @@ CREATE TABLE IF NOT EXISTS promo_votes (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS promo_vote_unique ON promo_votes (promo_id, user_id);
 CREATE INDEX IF NOT EXISTS promo_votes_promo ON promo_votes (promo_id);
-
-CREATE TABLE IF NOT EXISTS marketplace_products (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL DEFAULT 'product',
-  title TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  category TEXT NOT NULL DEFAULT 'indicator',
-  price_type TEXT NOT NULL DEFAULT 'free',
-  price_amount REAL NOT NULL DEFAULT 0,
-  delivery_type TEXT NOT NULL DEFAULT 'contact',
-  contact_email TEXT,
-  product_url TEXT,
-  url_enabled INTEGER NOT NULL DEFAULT 0,
-  cover_image_url TEXT,
-  cover_image_name TEXT,
-  image_2_url TEXT,
-  image_2_name TEXT,
-  image_3_url TEXT,
-  image_3_name TEXT,
-  image_4_url TEXT,
-  image_4_name TEXT,
-  image_5_url TEXT,
-  image_5_name TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS marketplace_products_user ON marketplace_products (user_id);
-CREATE INDEX IF NOT EXISTS marketplace_products_created ON marketplace_products (created_at);
-CREATE INDEX IF NOT EXISTS marketplace_products_kind ON marketplace_products (kind);
-
-CREATE TABLE IF NOT EXISTS marketplace_votes (
-  id TEXT PRIMARY KEY,
-  product_id TEXT NOT NULL REFERENCES marketplace_products(id) ON DELETE CASCADE,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  value INTEGER NOT NULL CHECK (value >= 1 AND value <= 5),
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS marketplace_vote_unique ON marketplace_votes (product_id, user_id);
-CREATE INDEX IF NOT EXISTS marketplace_votes_product ON marketplace_votes (product_id);
 `;
 
 const hasColumn = (sqlite: Database.Database, table: string, column: string) =>

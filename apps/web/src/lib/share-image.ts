@@ -585,15 +585,15 @@ function renderPnlContent(
   const titleY = Math.round(H * 0.245);
   ctx.fillText(options.title.toUpperCase().slice(0, 26), pad, titleY, leftW);
 
-  // ── 2. Highlight teks — tanpa background rounded ───────────────────────────
+  // ── 2. Highlight teks — rata kiri dengan logo, tanpa background rounded ─────
   const barY = titleY + Math.round(H * 0.04);
   const barH = Math.round(H * 0.15);
   const hlText = options.highlightText ?? pnlStat?.value ?? "+$0.00";
   ctx.fillStyle = accent; // hijau jika profit, merah jika loss
   ctx.font = `800 ${Math.round(barH * 0.62)}px ${SANS_FONT}`;
-  ctx.textAlign = "center";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(hlText.slice(0, 24), pad + leftW / 2, barY + barH / 2 + 2, leftW);
+  ctx.fillText(hlText.slice(0, 24), pad, barY + barH / 2 + 2, leftW);
 
   // ── 3. Stat grid — 2 columns × 2 rows (pnl stat lives in the bar) ─────────
   const gridStats = options.stats.filter((s) => s.type !== "pnl").slice(0, 4);

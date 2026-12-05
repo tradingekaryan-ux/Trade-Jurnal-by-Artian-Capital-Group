@@ -28,6 +28,7 @@ import {
   Plus,
   Settings,
   Share2,
+  Store,
   Trophy,
   Wallet,
   X,
@@ -67,6 +68,7 @@ const NAV = [
   { href: "/share", label: "PnL & Post Share", icon: Share2 },
   { href: "/promo", label: "Promo", icon: Megaphone },
   { href: "/ideas", label: "Trades Idea", icon: Lightbulb },
+  { href: "/marketplace", label: "Marketplace", icon: Store },
 ] as const;
 
 const NAV_SETUP = [

@@ -128,8 +128,8 @@ it("menampilkan satu ikon berbeda untuk setiap halaman di rail", async () => {
   await renderShell();
 
   const links = railLinks();
-  // 19 destinations + 3 setup tools; Profile lives in the account menu.
-  expect(links).toHaveLength(22);
+  // 20 destinations + 3 setup tools; Profile lives in the account menu.
+  expect(links).toHaveLength(23);
 
   const icons = links.map((link) => {
     const svg = link.querySelector("svg");

@@ -70,6 +70,7 @@ export default function MarketplacePage() {
   const [contactEnabled, setContactEnabled] = useState(false);
   const [urlEnabled, setUrlEnabled] = useState(false);
   const [contactWhatsapp, setContactWhatsapp] = useState("");
+  const [formattedWhatsapp, setFormattedWhatsapp] = useState("");
   const [productUrl, setProductUrl] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -192,6 +193,29 @@ export default function MarketplacePage() {
     return `https://wa.me/${digits}`;
   };
 
+  const formatWhatsapp = (value: string): string => {
+    const digits = value.replace(/[^0-9+]/g, "");
+    if (!digits) return "";
+    let formatted = "";
+    let i = 0;
+    if (digits.startsWith("+")) {
+      formatted = "+";
+      i = 1;
+    } else if (digits.startsWith("62") && digits.length > 2) {
+      formatted = "+62 ";
+      i = 2;
+    } else if (digits.startsWith("08")) {
+      formatted = digits.slice(0, 4);
+      i = 4;
+    }
+    while (i < digits.length) {
+      if (formatted) formatted += " ";
+      formatted += digits.slice(i, i + 4);
+      i += 4;
+    }
+    return formatted;
+  };
+
   return (
     <div>
       <FilterBar title="Marketplace" />
@@ -303,9 +327,13 @@ export default function MarketplacePage() {
                 <Input
                   id="market-contact-whatsapp"
                   type="tel"
-                  value={contactWhatsapp}
-                  onChange={(e) => setContactWhatsapp(e.target.value)}
-                  placeholder="081234567890"
+                  value={formattedWhatsapp}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^0-9+]/g, "");
+                    setContactWhatsapp(raw);
+                    setFormattedWhatsapp(formatWhatsapp(raw));
+                  }}
+                  placeholder="0812 3456 7890"
                 />
                 <p className="text-xs text-muted-foreground">
                   Pengguna akan diarahkan ke WhatsApp Anda untuk kontak langsung.

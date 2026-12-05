@@ -133,7 +133,7 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
   // Hanya teks rank, tanpa background rounded. Rata kiri dengan logo, selalu hijau lime.
   const rankText = opt.rank ?? "Rank #1";
   ctx.fillStyle = lime;
-  ctx.font = `800 72px ${SANS_FONT}`;
+  ctx.font = `800 78px ${SANS_FONT}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   const rankStartX = pad;

@@ -301,7 +301,7 @@ export default function MarketplacePage() {
               )}
             </div>
             <div className="space-y-1">
-              <Label>Opsi Pengiriman (bisa pilih keduanya)</Label>
+              <Label>Opsi Kontak &amp; Unduhan (bisa pilih keduanya)</Label>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="flex items-center gap-2">
                   <input
@@ -309,7 +309,7 @@ export default function MarketplacePage() {
                     checked={contactEnabled}
                     onChange={(e) => setContactEnabled(e.target.checked)}
                   />
-                  <Label>Aktifkan Hubungi Penjual (WhatsApp)</Label>
+                  <Label>Hubungi Penjual (WhatsApp)</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -317,9 +317,14 @@ export default function MarketplacePage() {
                     checked={urlEnabled}
                     onChange={(e) => setUrlEnabled(e.target.checked)}
                   />
-                  <Label>Aktifkan Product URL</Label>
+                  <Label>Product URL (unduhan langsung)</Label>
                 </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                Ini bukan ekspedisi fisik. Pilih kontak WhatsApp jika pembeli harus menghubungi Anda
+                terlebih dahulu, atau Product URL jika pembeli bisa mengunduh langsung. Keduanya
+                bisa aktif bersama.
+              </p>
             </div>
             {contactEnabled && (
               <div className="space-y-1">
@@ -478,7 +483,9 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-muted-foreground">Pengiriman:</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Kontak &amp; Unduhan:
+                      </span>
                       <div className="flex flex-wrap gap-1">
                         {product.contactEnabled && product.contactWhatsapp && (
                           <span
@@ -499,6 +506,11 @@ export default function MarketplacePage() {
                           >
                             Unduh sekarang ↗
                           </a>
+                        )}
+                        {!product.contactEnabled && !product.urlEnabled && (
+                          <span className="text-xs text-muted-foreground">
+                            Belum ada opsi kontak
+                          </span>
                         )}
                       </div>
                     </div>

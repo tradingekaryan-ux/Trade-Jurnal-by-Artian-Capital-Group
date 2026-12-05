@@ -4,6 +4,50 @@ import { newId, nowIso } from "@/server/ids";
 import { sql } from "@/server/pg";
 
 export const GET = handler(async (request: Request) => {
+  await sql.unsafe(
+    `create table if not exists marketplace_products (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      kind text not null default 'product',
+      title text not null,
+      description text not null default '',
+      category text not null default 'indicator',
+      price_type text not null default 'free',
+      price_amount real not null default 0,
+      delivery_type text not null default 'contact',
+      contact_email text,
+      product_url text,
+      url_enabled integer not null default 0,
+      cover_image_url text,
+      cover_image_name text,
+      image_2_url text,
+      image_2_name text,
+      image_3_url text,
+      image_3_name text,
+      image_4_url text,
+      image_4_name text,
+      image_5_url text,
+      image_5_name text,
+      created_at text not null,
+      updated_at text not null
+    )`,
+    [],
+  );
+  await sql.unsafe(
+    `create table if not exists marketplace_votes (
+      id text primary key,
+      product_id text not null references marketplace_products(id) on delete cascade,
+      user_id text not null references users(id) on delete cascade,
+      value integer not null check (value >= 1 and value <= 5),
+      created_at text not null,
+      updated_at text not null
+    )`,
+    [],
+  );
+  await sql.unsafe(
+    `create unique index if not exists marketplace_vote_unique on marketplace_votes (product_id, user_id)`,
+    [],
+  );
   const ids = (new URL(request.url).searchParams.get("ids") ?? "")
     .split(",")
     .map((id) => id.trim())
@@ -13,6 +57,50 @@ export const GET = handler(async (request: Request) => {
 });
 
 export const POST = handler(async (request: Request) => {
+  await sql.unsafe(
+    `create table if not exists marketplace_products (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      kind text not null default 'product',
+      title text not null,
+      description text not null default '',
+      category text not null default 'indicator',
+      price_type text not null default 'free',
+      price_amount real not null default 0,
+      delivery_type text not null default 'contact',
+      contact_email text,
+      product_url text,
+      url_enabled integer not null default 0,
+      cover_image_url text,
+      cover_image_name text,
+      image_2_url text,
+      image_2_name text,
+      image_3_url text,
+      image_3_name text,
+      image_4_url text,
+      image_4_name text,
+      image_5_url text,
+      image_5_name text,
+      created_at text not null,
+      updated_at text not null
+    )`,
+    [],
+  );
+  await sql.unsafe(
+    `create table if not exists marketplace_votes (
+      id text primary key,
+      product_id text not null references marketplace_products(id) on delete cascade,
+      user_id text not null references users(id) on delete cascade,
+      value integer not null check (value >= 1 and value <= 5),
+      created_at text not null,
+      updated_at text not null
+    )`,
+    [],
+  );
+  await sql.unsafe(
+    `create unique index if not exists marketplace_vote_unique on marketplace_votes (product_id, user_id)`,
+    [],
+  );
   const user = await currentUser();
   requireValue(Boolean(user), "Silakan login untuk memberi bintang.");
   const body = (await request.json()) as { productId?: string; value?: number };

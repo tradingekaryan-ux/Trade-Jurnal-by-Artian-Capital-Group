@@ -22,6 +22,7 @@ interface ShareTrade {
   id: string;
   symbol: string;
   mode: string;
+  accountId: string;
   side: string;
   lot: number;
   entry: number;
@@ -113,15 +114,6 @@ const scopeLabels: Record<Scope, string> = {
   all: "All Time PnL",
 };
 
-const journalModeLabels: Record<string, string> = {
-  all: "Semua Jurnal",
-  cfd: "CFD / Forex",
-  futures: "Futures",
-  "crypto-spot": "Crypto Spot",
-  "crypto-perp": "Crypto Perp",
-  stock: "Stock",
-};
-
 export default function SharePage() {
   const [data, setData] = useState<ShareData | null>(null);
   const [error, setError] = useState("");
@@ -129,6 +121,7 @@ export default function SharePage() {
   const [tab, setTab] = useState<Tab>("pnl");
   const [scope, setScope] = useState<Scope>("day");
   const [journalFilter, setJournalFilter] = useState<string>("all");
+  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   const [pnlUnit, setPnlUnit] = useState<PnlUnit>("usd");
   const [equityBase, setEquityBase] = useState<string>("10000");
   const [tradeId, setTradeId] = useState("");
@@ -188,19 +181,31 @@ export default function SharePage() {
         setPostId(body.posts[0]?.id ?? "");
       })
       .catch(() => setError("Gagal memuat data share."));
+
+    // Fetch daftar account untuk opsi filter jurnal (nama account, bukan mode trading).
+    fetch("/api/accounts?summary=1")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((body: { accounts: { id: string; name: string }[] }) => {
+        setAccounts(body.accounts ?? []);
+      })
+      .catch(() => setAccounts([]));
   }, []);
 
+  const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
+
   const availableJournals = useMemo(() => {
-    if (!data) return ["all"];
-    const modes = Array.from(new Set(data.trades.map((t) => t.mode).filter(Boolean)));
-    return ["all", ...modes];
-  }, [data]);
+    // Opsi jurnal = nama account pengguna, bukan mode trading (CFD/Futures/dst).
+    // Ditampilkan terlepas dari apakah account sudah memiliki trade, agar user
+    // yang baru membuat account/jurnal masih melihatnya sebagai opsi filter.
+    return ["all", ...accounts.map((a) => a.name)];
+  }, [accounts]);
 
   const journalTrades = useMemo(() => {
     if (!data) return [];
     if (journalFilter === "all") return data.trades;
-    return data.trades.filter((t) => t.mode === journalFilter);
-  }, [data, journalFilter]);
+    // Filter trades yang milik account yang dipilih (cocokkan accountId → nama account).
+    return data.trades.filter((t) => accountMap.get(t.accountId) === journalFilter);
+  }, [data, journalFilter, accountMap]);
 
   const selectedTrade = useMemo(
     () => journalTrades.find((t) => t.id === tradeId) ?? journalTrades[0],
@@ -223,7 +228,7 @@ export default function SharePage() {
 
   const shareOptions = useMemo<ShareImageOptions | null>(() => {
     if (!data) return null;
-    const journalLabel = journalModeLabels[journalFilter] ?? journalFilter.toUpperCase();
+    const journalLabel = journalFilter === "all" ? "Semua Jurnal" : journalFilter;
     const rankText = data.rank ? `Rank #${data.rank}/${data.totalParticipants}` : "";
 
     if (tab === "post" && selectedPost) {
@@ -626,9 +631,9 @@ export default function SharePage() {
                     <div className="space-y-1">
                       <Label>Pilih Jurnal</Label>
                       <OptionSelect value={journalFilter} onValueChange={setJournalFilter}>
-                        {availableJournals.map((mode) => (
-                          <option key={mode} value={mode}>
-                            {journalModeLabels[mode] ?? mode.toUpperCase()}
+                        {availableJournals.map((name) => (
+                          <option key={name} value={name}>
+                            {name === "all" ? "Semua Jurnal" : name}
                           </option>
                         ))}
                       </OptionSelect>

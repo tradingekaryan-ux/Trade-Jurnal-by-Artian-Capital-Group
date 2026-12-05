@@ -127,10 +127,10 @@ const money = (value: number | null | undefined) =>
  */
 function useChartTheme() {
   const [theme, setTheme] = useState({
-    primary: "#18181b",
-    destructive: "#fb7185",
-    muted: "#737373",
-    grid: "#e5e5e5",
+    primary: "#131722",
+    destructive: "#f23645",
+    muted: "#787b86",
+    grid: "#d1d4dc",
   });
   useEffect(() => {
     const read = () => {
@@ -138,10 +138,10 @@ function useChartTheme() {
       const token = (name: string, fallback: string) =>
         style.getPropertyValue(name).trim() || fallback;
       setTheme({
-        primary: token("--primary", "#18181b"),
-        destructive: token("--destructive", "#fb7185"),
-        muted: token("--muted-foreground", "#737373"),
-        grid: token("--border", "#e5e5e5"),
+        primary: token("--primary", "#131722"),
+        destructive: token("--destructive", "#f23645"),
+        muted: token("--muted-foreground", "#787b86"),
+        grid: token("--border", "#d1d4dc"),
       });
     };
     read();

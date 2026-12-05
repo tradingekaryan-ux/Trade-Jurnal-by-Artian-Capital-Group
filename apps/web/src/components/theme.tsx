@@ -63,7 +63,7 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
       size={iconOnly ? "icon" : "sm"}
       className={
         iconOnly
-          ? "h-9 w-9 shrink-0 rounded-lg"
+          ? "h-8 w-8 shrink-0 rounded-md"
           : "w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
       }
       disabled={!ready}

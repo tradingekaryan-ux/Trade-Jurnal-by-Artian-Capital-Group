@@ -6,30 +6,37 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { FILTER_KEYS } from "@luxalgo/journal-core";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  BarChart3,
+  Bitcoin,
   BookOpen,
   BookText,
-  CalendarDays,
-  Import,
-  LayoutDashboard,
-  ListOrdered,
-  NotebookPen,
-  Settings,
-  ListChecks,
   BookmarkPlus,
-  Wallet,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  ChartCandlestick,
+  ChartColumnBig,
+  FlaskConical,
+  Import,
   Landmark,
+  LayoutDashboard,
+  Lightbulb,
+  ListChecks,
+  ListOrdered,
+  Megaphone,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
+  NotebookPen,
+  Plus,
+  Settings,
   Share2,
   Trophy,
+  UserRound,
+  Wallet,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ArtianMark } from "@/components/artian-mark";
 
-import { LogoutButton, UserMenu } from "./user-menu";
+import { UserMenu, UserMenuCompact } from "./user-menu";
 import { PoweredByLuxAlgo } from "./powered-by-luxalgo";
 import { ThemeToggle } from "./theme";
 import { PageTransition } from "./page-transition";
@@ -37,13 +44,14 @@ import { Button } from "./ui/button";
 import { HoverHint } from "./ui/tooltip";
 
 /** Ordered like a standard workspace: overview → journals → daily workflow →
- * review → research → community → profile. Setup tools live in NAV_SETUP. */
+ * review → research → community → profile. Setup tools live in NAV_SETUP.
+ * Every destination gets its own glyph because the desktop rail is icon-only. */
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/journal/cfd", label: "CFD journal", icon: BarChart3 },
-  { href: "/journal/futures", label: "Futures journal", icon: BarChart3 },
-  { href: "/journal/crypto", label: "Crypto journal", icon: BarChart3 },
-  { href: "/journal/stock", label: "US Stock journal", icon: BarChart3 },
+  { href: "/journal/cfd", label: "CFD journal", icon: ChartCandlestick },
+  { href: "/journal/futures", label: "Futures journal", icon: CalendarClock },
+  { href: "/journal/crypto", label: "Crypto journal", icon: Bitcoin },
+  { href: "/journal/stock", label: "US Stock journal", icon: Building2 },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/journal", label: "Daily journal", icon: NotebookPen },
   { href: "/trades", label: "Trades", icon: ListOrdered },
@@ -51,14 +59,14 @@ const NAV = [
   { href: "/playbooks", label: "Playbooks", icon: BookOpen },
   { href: "/progress", label: "Progress", icon: ListChecks },
   { href: "/missed", label: "Missed trades", icon: BookmarkPlus },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
-  { href: "/prop-sim", label: "Strategy lab", icon: BarChart3 },
+  { href: "/reports", label: "Reports", icon: ChartColumnBig },
+  { href: "/prop-sim", label: "Strategy lab", icon: FlaskConical },
   { href: "/prop-firms", label: "Prop firms", icon: Landmark },
   { href: "/ranking", label: "Ranking", icon: Trophy },
   { href: "/share", label: "PnL & Post Share", icon: Share2 },
-  { href: "/promo", label: "Promo", icon: BookmarkPlus },
-  { href: "/ideas", label: "Trades Idea", icon: BookmarkPlus },
-  { href: "/profile", label: "Profile", icon: Wallet },
+  { href: "/promo", label: "Promo", icon: Megaphone },
+  { href: "/ideas", label: "Trades Idea", icon: Lightbulb },
+  { href: "/profile", label: "Profile", icon: UserRound },
 ] as const;
 
 const NAV_SETUP = [
@@ -66,8 +74,6 @@ const NAV_SETUP = [
   { href: "/accounts", label: "Accounts", icon: Wallet },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
-
-const SIDEBAR_COLLAPSED_KEY = "journal-sidebar-collapsed-v1";
 
 /** Highlight exactly one section, even where routes share a prefix. */
 const isNavActive = (href: string, pathname: string): boolean => {
@@ -80,35 +86,56 @@ const isNavActive = (href: string, pathname: string): boolean => {
   return true;
 };
 
-function NavLink({
+/** Icon-only destination for the desktop rail; the label rides in a hover hint. */
+function RailLink({
   href,
   label,
   icon: Icon,
   active,
-  collapsed = false,
 }: {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   active: boolean;
-  collapsed?: boolean;
 }) {
   return (
-    <HoverHint content={collapsed ? label : null} side="right">
+    <HoverHint content={label} side="right">
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
+        aria-label={label}
         className={cn(
-          "journal-sidebar-nav-link relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
-          active
-            ? "bg-accent font-medium text-accent-foreground"
-            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+          "journal-rail-link flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground",
+          !active && "hover:bg-accent hover:text-foreground",
         )}
       >
-        <Icon className={cn("h-4 w-4", active && "text-brand")} />
-        <span className="journal-sidebar-label">{label}</span>
+        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
       </Link>
     </HoverHint>
+  );
+}
+
+/** Labelled destination used inside the mobile drawer. */
+function NavLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+}: {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className="journal-nav-link text-muted-foreground"
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      <span className="truncate">{label}</span>
+    </Link>
   );
 }
 
@@ -116,8 +143,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [sidebarReady, setSidebarReady] = useState(false);
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -127,45 +152,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
-  useEffect(() => {
-    const read = () => {
-      try {
-        setSidebarCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true");
-      } catch {
-        setSidebarCollapsed(false);
-      } finally {
-        setSidebarReady(true);
-      }
-    };
-    read();
-    const sync = (event: StorageEvent) => {
-      if (event.key === SIDEBAR_COLLAPSED_KEY || event.key === null) read();
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "b") return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      event.preventDefault();
-      toggleSidebar();
-    };
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, []);
-  function toggleSidebar() {
-    setSidebarCollapsed((collapsed) => {
-      const next = !collapsed;
-      try {
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
-      } catch {
-        // The interaction still works when storage is unavailable.
-      }
-      return next;
-    });
-  }
   const filterQuery = new URLSearchParams();
   for (const key of FILTER_KEYS) {
     const value = search.get(key);
@@ -174,7 +160,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (search.get("range")) filterQuery.set("range", search.get("range")!);
   // Halaman publik memakai guest shell — tanpa navigasi, logout, atau toggle internal.
   if (pathname === "/login" || pathname === "/register") return <>{children}</>;
-  const navigation = (collapsed = false) => (
+  const navigation = () => (
     <nav
       aria-label="Journal navigation"
       className="journal-sidebar-navigation min-h-0 flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto overscroll-contain p-2"
@@ -188,7 +174,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           href={href === "/prop-firms" ? href : filterQuery.size ? `${href}?${filterQuery}` : href}
           label={label}
           icon={icon}
-          collapsed={collapsed}
           active={isNavActive(href, pathname)}
         />
       ))}
@@ -199,7 +184,32 @@ export function Shell({ children }: { children: React.ReactNode }) {
           href={filterQuery.size ? `${href}?${filterQuery}` : href}
           label={label}
           icon={icon}
-          collapsed={collapsed}
+          active={isNavActive(href, pathname)}
+        />
+      ))}
+    </nav>
+  );
+  const rail = (
+    <nav
+      aria-label="Journal navigation"
+      className="journal-rail-navigation flex min-h-0 flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-1.5 py-2"
+    >
+      {NAV.map(({ href, label, icon }) => (
+        <RailLink
+          key={href}
+          href={href === "/prop-firms" ? href : filterQuery.size ? `${href}?${filterQuery}` : href}
+          label={label}
+          icon={icon}
+          active={isNavActive(href, pathname)}
+        />
+      ))}
+      <div className="journal-rail-divider w-full" />
+      {NAV_SETUP.map(({ href, label, icon }) => (
+        <RailLink
+          key={href}
+          href={filterQuery.size ? `${href}?${filterQuery}` : href}
+          label={label}
+          icon={icon}
           active={isNavActive(href, pathname)}
         />
       ))}
@@ -213,14 +223,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </div>
   );
   return (
-    <div className="journal-shell min-h-dvh lg:flex">
-      <header className="journal-mobile-header sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur lg:hidden">
+    <div className="journal-shell flex min-h-dvh flex-col">
+      <header className="journal-topbar sticky top-0 flex h-12 shrink-0 items-center gap-2 border-b bg-background/95 px-2.5 backdrop-blur">
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogPrimitive.Trigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 shrink-0"
+              className="h-8 w-8 shrink-0 lg:hidden"
               aria-label="Open navigation"
             >
               <Menu />
@@ -232,8 +242,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               className="journal-nav-drawer fixed inset-y-0 left-0 z-50 flex w-[min(288px,calc(100vw-40px))] flex-col border-r bg-card shadow-2xl"
               aria-describedby={undefined}
             >
-              <div className="flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
-                <ArtianMark className="h-[18px] w-5" />
+              <div className="flex h-12 shrink-0 items-center gap-2.5 border-b px-4">
+                <ArtianMark className="h-5 w-5" />
                 <DialogPrimitive.Title className="text-sm font-semibold">
                   Trade Jurnal
                 </DialogPrimitive.Title>
@@ -253,56 +263,32 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
-        <Link
-          href="/"
-          className="mr-auto flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight"
-        >
-          <ArtianMark className="hidden h-4 w-[18px] shrink-0 min-[380px]:block" />
-          <span className="truncate">Trade Jurnal</span>
+        <Link href="/" className="journal-topbar-brand">
+          <ArtianMark className="h-5 w-5 shrink-0" />
+          <span className="journal-topbar-wordmark hidden min-[380px]:inline">Trade Jurnal</span>
         </Link>
-        <ThemeToggle iconOnly />
-        <LogoutButton iconOnly />
-      </header>
-      <aside
-        className="journal-desktop-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card/50 lg:flex"
-        data-collapsed={sidebarCollapsed}
-        data-ready={sidebarReady}
-      >
-        <div className="journal-sidebar-header relative flex h-14 shrink-0 items-center border-b">
-          <Link href="/" className="journal-sidebar-home flex h-full min-w-0 items-center gap-2.5">
-            <ArtianMark className="h-[18px] w-5 shrink-0" />
-            <span className="journal-sidebar-brand-label text-sm font-semibold tracking-tight">
-              Trade Jurnal
-            </span>
-          </Link>
-          <LogoutButton iconOnly className="journal-sidebar-logout" />
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="journal-sidebar-trigger absolute h-7 w-7 rounded-full bg-background shadow-sm"
-            onClick={toggleSidebar}
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!sidebarCollapsed}
-            aria-keyshortcuts="Meta+B Control+B"
-            title={`${sidebarCollapsed ? "Expand" : "Collapse"} sidebar (⌘B)`}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-3.5 w-3.5" />
-            ) : (
-              <PanelLeftClose className="h-3.5 w-3.5" />
-            )}
+        <span className="journal-topbar-sep hidden sm:block" aria-hidden="true" />
+        <span className="journal-topbar-tag hidden md:block">Artian Capital Group</span>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Button asChild variant="outline" size="sm" className="hidden h-8 gap-1.5 sm:inline-flex">
+            <Link href="/import">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Impor
+            </Link>
           </Button>
+          <ThemeToggle iconOnly />
+          <UserMenuCompact />
         </div>
-        {navigation(sidebarCollapsed)}
-        <div className="journal-sidebar-privacy shrink-0 border-t p-3">
-          <div className="w-full space-y-1">
-            <ThemeToggle iconOnly={sidebarCollapsed} />
-          </div>
-        </div>
-        {footer}
-      </aside>
-      <PageTransition>{children}</PageTransition>
+      </header>
+      <div className="flex min-h-0 flex-1">
+        <aside
+          className="journal-rail sticky top-12 hidden h-[calc(100dvh-3rem)] shrink-0 flex-col border-r bg-background lg:flex"
+          aria-label="Sections"
+        >
+          {rail}
+        </aside>
+        <PageTransition>{children}</PageTransition>
+      </div>
     </div>
   );
 }

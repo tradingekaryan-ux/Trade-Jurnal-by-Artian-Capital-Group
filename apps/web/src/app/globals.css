@@ -4,99 +4,102 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Artian Capital Group - White/Black dominant UI with lime-green accents
- * Reference: mobile banking mockup with light/dark themes
- * Light: dominant white, black accents, lime-green (#CCFF00) highlights
- * Dark: dominant black, white accents, lime-green (#CCFF00) highlights
+ * Artian Capital Group - TradingView-inspired flat UI
+ * Reference: id.tradingview.com chart workspace (light + dark themes)
+ * Light: white canvas, ink #131722, hairline #d1d4dc, blue #2962ff accents
+ * Dark:  ink #131722 canvas, panels #1e222d, hairline #2a2e39, blue #2962ff
+ * Profit/loss follow TradingView candles: #26a69a / #ef5350
  */
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #18181b;
-  --card: #fafafa;
-  --card-foreground: #18181b;
+  --foreground: #131722;
+  --card: #ffffff;
+  --card-foreground: #131722;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
-  --primary: #18181b;
+  --popover-foreground: #131722;
+  --primary: #131722;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #18181b;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #CCFF00;
-  --accent-foreground: #18181b;
-  --destructive: #ef4444;
+  --secondary: #f0f3fa;
+  --secondary-foreground: #131722;
+  --muted: #f0f3fa;
+  --muted-foreground: #787b86;
+  --accent: #f0f3fa;
+  --accent-foreground: #131722;
+  --destructive: #f23645;
   --destructive-foreground: #ffffff;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #18181b;
+  --border: #d1d4dc;
+  --input: #d1d4dc;
+  --ring: #2962ff;
   --radius: 0.5rem;
 
-  /* Brand accent (lime-green): subtle accent color */
-  --brand: #CCFF00;
+  /* Brand accent: TradingView blue — links, focus, active navigation. */
+  --brand: #2962ff;
 
   /* viz tokens */
-  --viz-surface: #fafafa;
-  --ink-muted: #737373;
-  --gridline: #e5e5e5;
-  --baseline: #ededed;
-  --profit: #059669;
-  --profit-fill: #10b981;
-  --loss: #ef4444;
-  --neutral-mid: #f5f5f5;
-  --series-1: #3b82f6;
-  --series-2: #f97316;
-  --series-3: #10b981;
+  --viz-surface: #ffffff;
+  --ink-muted: #787b86;
+  --gridline: #e6e9ef;
+  --baseline: #f0f3fa;
+  --profit: #089981;
+  --profit-fill: #26a69a;
+  --loss: #f23645;
+  --loss-fill: #ef5350;
+  --neutral-mid: #f0f3fa;
+  --series-1: #2962ff;
+  --series-2: #ff9800;
+  --series-3: #26a69a;
   --series-4: #fbbf24;
-  --series-5: #CCFF00;
+  --series-5: #7e57c2;
   --series-6: #06b6d4;
   --series-7: #ec4899;
-  --series-8: #f87171;
+  --series-8: #ef5350;
 }
 
 .dark {
   color-scheme: dark;
-  /* Dark theme - dominant black with white accents and lime-green highlights */
-  --background: #0d0d0d;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --popover: #18181b;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a3a3a3;
-  --accent: #CCFF00;
-  --accent-foreground: #0d0d0d;
-  --destructive: #f87171;
+  /* TradingView dark: #131722 canvas, #1e222d panels, #2a2e39 hairlines. */
+  --background: #131722;
+  --foreground: #d1d4dc;
+  --card: #1e222d;
+  --card-foreground: #d1d4dc;
+  --popover: #1e222d;
+  --popover-foreground: #d1d4dc;
+  --primary: #2962ff;
+  --primary-foreground: #ffffff;
+  --secondary: #2a2e39;
+  --secondary-foreground: #d1d4dc;
+  --muted: #2a2e39;
+  --muted-foreground: #787b86;
+  --accent: #2a2e39;
+  --accent-foreground: #ffffff;
+  --destructive: #ef5350;
   --destructive-foreground: #ffffff;
-  --border: #3f3f4f;
-  --input: #3f3f4f;
-  --ring: #fafafa;
+  --border: #2a2e39;
+  --input: #363a45;
+  --ring: #2962ff;
   --radius: 0.5rem;
 
-  /* Brand accent (lime-green): subtle accent color */
-  --brand: #CCFF00;
+  /* Brand accent: TradingView blue — links, focus, active navigation. */
+  --brand: #2962ff;
 
-  --viz-surface: #18181b;
-  --ink-muted: #a3a3a3;
-  --gridline: #3f3f4f;
-  --baseline: #3f3f4f;
-  --profit: #22c55e;
-  --profit-fill: #10b981;
-  --loss: #f87171;
-  --neutral-mid: #27272a;
-  --series-1: #CCFF00;
-  --series-2: #ec4899;
-  --series-3: #22c55e;
+  --viz-surface: #1e222d;
+  --ink-muted: #787b86;
+  --gridline: #2a2e39;
+  --baseline: #2a2e39;
+  --profit: #26a69a;
+  --profit-fill: #26a69a;
+  --loss: #ef5350;
+  --loss-fill: #ef5350;
+  --neutral-mid: #2a2e39;
+  --series-1: #2962ff;
+  --series-2: #ff9800;
+  --series-3: #26a69a;
   --series-4: #fbbf24;
-  --series-5: #CCFF00;
+  --series-5: #7e57c2;
   --series-6: #06b6d4;
   --series-7: #ec4899;
-  --series-8: #f87171;
+  --series-8: #ef5350;
 }
 
 @theme inline {
@@ -146,16 +149,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Hairline top sheen that lifts cards off a near-black canvas. */
+/* Hairline lift that keeps cards readable on either canvas. */
 .card-sheen {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 1px 2px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.dark .card-sheen {
+  box-shadow: none;
 }
 
 /* The shell keeps navigation within reach at every window size. */
 .journal-shell {
-  --journal-header-offset: 56px;
+  /* Global top nav bar height: sticky page toolbars sit directly below it. */
+  --journal-header-offset: 48px;
 }
 .journal-main {
   container: journal / inline-size;
@@ -358,126 +363,113 @@ body.dashboard-is-dragging .journal-hover-card {
     animation: none !important;
   }
 }
-.journal-desktop-sidebar {
-  z-index: 40;
-  width: 13rem;
-  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+/* ─── Global top nav bar ─────────────────────────────────────────────────── */
+.journal-topbar {
+  z-index: 50;
 }
-.journal-desktop-sidebar[data-ready="false"] {
-  transition: none;
+.journal-topbar-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
 }
-.journal-desktop-sidebar[data-collapsed="true"] {
-  width: 4rem;
-}
-.journal-sidebar-home {
-  width: 100%;
+.journal-topbar-wordmark {
   overflow: hidden;
-  padding-inline: 1rem;
-  transition: padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
-.journal-sidebar-brand-label,
-.journal-sidebar-label {
-  max-width: 9.5rem;
+.journal-topbar-sep {
+  width: 1px;
+  height: 1.25rem;
+  flex-shrink: 0;
+  background: var(--border);
+}
+.journal-topbar-tag {
   overflow: hidden;
   white-space: nowrap;
-  opacity: 1;
-  transform: translateX(0);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ─── Icon rail: TradingView-style tool strip, one icon per destination ──── */
+.journal-rail {
+  z-index: 40;
+  width: 3rem;
+}
+.journal-rail-navigation {
+  scrollbar-width: none;
+}
+.journal-rail-navigation::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.journal-rail-link {
+  position: relative;
   transition:
-    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease-out,
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 140ms ease,
+    background-color 140ms ease;
 }
-.journal-sidebar-logout {
-  position: absolute;
-  right: 1.75rem;
-  top: 50%;
-  z-index: 10;
-  transform: translateY(-50%);
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-logout {
-  display: none;
-}
-.journal-sidebar-trigger {
-  right: 0;
-  top: 50%;
-  z-index: 10;
-  transform: translate(50%, -50%);
-  transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.journal-sidebar-trigger:hover {
-  transform: translate(50%, -50%) scale(1.06);
-}
-.journal-sidebar-nav-link > svg {
+.journal-rail-link > svg {
   flex: 0 0 auto;
 }
-.journal-sidebar-nav-link {
+.journal-rail-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--brand);
+}
+.journal-rail-link:hover {
+  color: var(--foreground);
+}
+.journal-rail-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.journal-rail-divider {
+  height: 1px;
+  flex-shrink: 0;
+  margin-block: 0.375rem;
+  background: var(--border);
+}
+
+/* Labelled navigation lives in the mobile drawer. */
+.journal-nav-link {
+  display: flex;
   min-height: 2.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
   transition:
-    padding 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    gap 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 160ms ease,
-    background-color 160ms ease;
+    color 140ms ease,
+    background-color 140ms ease;
+}
+.journal-nav-link > svg {
+  flex: 0 0 auto;
+}
+.journal-nav-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  font-weight: 600;
+  color: var(--brand);
+}
+.journal-nav-link:not([aria-current="page"]):hover {
+  background: var(--accent);
+  color: var(--foreground);
 }
 .journal-sidebar-footer {
-  max-height: 12rem;
+  max-height: 14rem;
   overflow-x: hidden;
   overflow-y: auto;
   flex-shrink: 0;
-  opacity: 1;
-  transition:
-    max-height 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 140ms ease-out,
-    padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-home {
-  justify-content: center;
-  padding-inline: 0;
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-brand-label,
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-label {
-  max-width: 0;
-  opacity: 0;
-  transform: translateX(-0.35rem);
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-navigation {
-  padding-inline: 0.625rem;
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-nav-link {
-  justify-content: center;
-  gap: 0;
-  padding-inline: 0;
-}
-.journal-sidebar-privacy {
-  display: flex;
-  justify-content: center;
-  transition: padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-privacy {
-  padding-inline: 0;
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-privacy > div {
-  width: auto;
-}
-.journal-desktop-sidebar[data-collapsed="true"] .journal-sidebar-footer {
-  max-height: 0;
-  padding-block: 0;
-  opacity: 0;
-  visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  .journal-desktop-sidebar,
-  .journal-sidebar-home,
-  .journal-sidebar-brand-label,
-  .journal-sidebar-label,
-  .journal-sidebar-trigger,
-  .journal-sidebar-nav-link,
-  .journal-sidebar-footer,
-  .journal-sidebar-privacy {
+  .journal-rail-link,
+  .journal-nav-link {
     transition: none !important;
   }
 }
@@ -677,11 +669,6 @@ body.dashboard-is-dragging .journal-hover-card {
 @keyframes journal-fade-out {
   to {
     opacity: 0;
-  }
-}
-@media (min-width: 1024px) {
-  .journal-shell {
-    --journal-header-offset: 0px;
   }
 }
 @media (max-width: 639px) {
@@ -927,11 +914,12 @@ body.dashboard-is-dragging .journal-hover-card {
   outline-offset: 1px;
 }
 
-/* Notes keep the editor mounted when resizing, so unsaved typing is preserved. */
+/* Notes keep the editor mounted when resizing, so unsaved typing is preserved.
+   Height = viewport minus the global top bar and the page toolbar row. */
 .notebook-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  height: calc(100dvh - 56px - var(--journal-header-offset));
+  height: calc(100dvh - 40px - var(--journal-header-offset));
   min-height: 300px;
 }
 .notebook-folders {
@@ -1856,163 +1844,55 @@ body.dashboard-is-dragging * {
   border-radius: 0;
 }
 
-/* ─── Glassmorphism UI shell (reference design) ────────────────────────────────
+/* ─── Flat UI shell (TradingView reference) ────────────────────────────────
    Token-level theming above reaches every page and every chart automatically.
-   These rules add glass panels, backdrop-blur, ambient glow and pill controls.
-   Styling only — no component structure or behaviour is changed. */
+   The chrome stays flat: solid fills, hairline borders, no blur, no gradients,
+   no lime glow — the same restraint as the TradingView chart workspace. */
 
-/* Body background with subtle gradient mesh */
+/* Single flat canvas — no ambient gradient mesh. */
 body {
-  background:
-    radial-gradient(ellipse at 20% 0%, rgb(204 255 0 / 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgb(204 255 0 / 0.03) 0%, transparent 50%),
-    var(--background);
-  background-attachment: fixed;
-}
-.dark body {
-  background:
-    radial-gradient(ellipse at 20% 0%, rgb(204 255 0 / 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgb(204 255 0 / 0.04) 0%, transparent 50%),
-    var(--background);
-  background-attachment: fixed;
+  background: var(--background);
 }
 
-/* Glassmorphism card base */
-.card,
-[class*="rounded-xl border bg-card"],
-[class*="rounded-lg border bg-card"] {
-  background: color-mix(in srgb, var(--card) 60%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
-  box-shadow:
-    0 4px 24px rgb(0 0 0 / 0.06),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-.dark .card,
-.dark [class*="rounded-xl border bg-card"],
-.dark [class*="rounded-lg border bg-card"] {
-  background: color-mix(in srgb, var(--card) 50%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
-  box-shadow:
-    0 4px 24px rgb(0 0 0 / 0.2),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
-}
-
-/* Glassmorphism popover & dialog */
+/* Popovers and dialogs keep an opaque surface so they never fight the page. */
 [role="dialog"],
 .popover-content,
 [data-slot="dialog-content"],
 [data-slot="popover-content"] {
-  background: color-mix(in srgb, var(--popover) 70%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+  background: var(--popover);
+  border: 1px solid var(--border);
   box-shadow:
-    0 8px 32px rgb(0 0 0 / 0.15),
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
+    0 16px 48px rgb(0 0 0 / 0.24),
+    0 2px 8px rgb(0 0 0 / 0.12);
 }
 
-/* Glassmorphism sidebar */
-.journal-sidebar,
-[data-slot="sidebar"] {
-  background: color-mix(in srgb, var(--background) 70%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-right: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+/* Inputs default to a flat well: fill plus hairline. `:where()` keeps this at
+   zero specificity so component utilities (hover, custom fills) still win. */
+:where(input, textarea, select, [role="combobox"]) {
+  background-color: var(--background);
+  border: 1px solid var(--input);
+}
+:where(input, textarea)::placeholder {
+  color: var(--muted-foreground);
 }
 
-/* Glassmorphism header */
-.journal-mobile-header,
-header.sticky {
-  background: color-mix(in srgb, var(--background) 75%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
-}
-
-/* Glassmorphism inputs */
-input,
-textarea,
-select,
-[role="combobox"] {
-  background: color-mix(in srgb, var(--background) 60%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  border: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
-}
-
-/* Glassmorphism buttons (primary) */
-button.bg-primary,
-.execution-submit {
-  background: linear-gradient(135deg, #CCFF00, #a8e600) !important;
-  color: #0d0d0d !important;
-  border: 1px solid color-mix(in srgb, #18181b 50%, transparent);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  box-shadow:
-    0 4px 16px rgb(204 255 0 / 0.25),
-    inset 0 1px 0 rgb(255 255 255 / 0.2);
-}
-
-button.bg-primary:hover:not(:disabled),
-.execution-submit:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-/* Glassmorphism tabs */
-[role="tab"][data-state="active"] {
-  background: color-mix(in srgb, #CCFF00 20%, transparent) !important;
-  color: var(--foreground);
-  border: 1px solid color-mix(in srgb, #CCFF00 40%, transparent);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  box-shadow:
-    0 2px 12px rgb(204 255 0 / 0.15),
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
-}
-
-.dark [role="tab"][data-state="active"] {
-  background: color-mix(in srgb, #CCFF00 15%, transparent) !important;
-  color: var(--foreground);
-  border: 1px solid color-mix(in srgb, #CCFF00 30%, transparent);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  box-shadow:
-    0 2px 12px rgb(204 255 0 / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-/* Glassmorphism filter bar */
-.journal-filter-bar {
-  background: color-mix(in srgb, var(--background) 75%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
-}
-
-/* Glassmorphism nav overlay */
-.journal-nav-overlay {
-  background: color-mix(in srgb, var(--background) 40%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-}
-
-/* Glassmorphism table rows */
+/* Table rows signal hover with a whisper of fill, never a glow. */
 table tbody tr:hover {
-  background: color-mix(in srgb, #CCFF00 2%, transparent) !important;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
-/* Glassmorphism scrollbar */
+/* Selection reads as TradingView blue on both canvases. */
+::selection {
+  background: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+/* Thin, unobtrusive scrollbars. */
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+  background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -2020,115 +1900,12 @@ table tbody tr:hover {
 *::-webkit-scrollbar-track {
   background: transparent;
 }
-.dark ::selection {
-  background: rgb(204 255 0 / 0.32);
-}
-.dark .card-sheen {
-  border-color: transparent;
-  border-radius: 14px;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(
-        135deg,
-        rgb(204 255 0 / 0.25),
-        rgb(204 255 0 / 0.08) 52%,
-        rgb(204 255 0 / 0.15)
-      )
-      border-box;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.045),
-    0 12px 34px rgb(0 0 0 / 0.26),
-    0 0 32px rgb(204 255 0 / 0.04);
-}
-.dark .journal-menu-surface {
-  border-color: rgb(204 255 0 / 0.28);
-  background: linear-gradient(160deg, #1a1a1a, #0d0d0d);
-  box-shadow:
-    0 20px 60px rgb(0 0 0 / 0.5),
-    0 0 0 1px rgb(204 255 0 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.04);
-}
-.dark .journal-sidebar-nav-link[aria-current="page"] {
-  background: linear-gradient(100deg, rgb(204 255 0 / 0.25), rgb(204 255 0 / 0.08));
-  color: #fff;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgb(204 255 0 / 0.4);
-}
-.dark .journal-sidebar-nav-link[aria-current="page"] svg {
-  color: #CCFF00 !important;
-}
-.dark button.bg-primary,
-.dark .execution-submit {
-  border-color: transparent !important;
-  background: #CCFF00 !important;
-  color: #0d0d0d !important;
-  box-shadow:
-    0 8px 24px rgb(204 255 0 / 0.25),
-    inset 0 1px 0 rgb(255 255 255 / 0.16);
-}
-.dark button.bg-primary:hover:not(:disabled),
-.dark .execution-submit:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.dark button.bg-destructive {
-  border-color: transparent !important;
-  background: linear-gradient(100deg, #f43f5e, #fb7185) !important;
-  color: #fff !important;
-}
-.dark input,
-.dark textarea {
-  color-scheme: dark;
-}
-.dark input:focus-visible,
-.dark textarea:focus-visible,
-.dark [role="combobox"]:focus-visible {
-  border-color: rgb(204 255 0 / 0.7);
-  box-shadow: 0 0 0 3px rgb(204 255 0 / 0.16);
-}
-.dark table tbody tr:hover {
-  background: rgb(204 255 0 / 0.05);
-}
 .dark * {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f4f transparent;
-}
-.dark *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  scrollbar-color: var(--border) transparent;
 }
 .dark *::-webkit-scrollbar-thumb {
-  background: #3f3f4f;
-  border-radius: 8px;
-}
-.dark *::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.dark [role="tab"][data-state="active"] {
-  background: #CCFF00;
-  color: #0d0d0d;
-  box-shadow:
-    0 4px 14px rgb(204 255 0 / 0.3),
-    inset 0 1px 0 rgb(255 255 255 / 0.16);
-}
-.dark [role="tab"]:not([data-state="active"]):hover {
-  background: rgb(204 255 0 / 0.12);
-  color: var(--foreground);
-}
-
-/* Active tab indicator in light mode (dark rule below overrides with gradient). */
-[role="tab"][data-state="active"] {
-  background: color-mix(in srgb, var(--brand) 14%, var(--background));
-  color: var(--foreground);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 32%, transparent);
-}
-.dark [role="tab"][data-state="active"] {
-  background: #CCFF00;
-}
-.dark button.bg-primary,
-.dark .execution-submit {
-  background: #CCFF00 !important;
-  color: #0d0d0d !important;
+  background: var(--border);
 }
 
 /* ─── Background editing console ───────────────────────────────────────────── */
@@ -2148,7 +1925,7 @@ table tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #CCFF00;
+  color: #7aa2ff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   font-weight: 700;

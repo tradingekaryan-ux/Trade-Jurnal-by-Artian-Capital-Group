@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FilterBar } from "@/components/filter-bar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,6 +76,15 @@ export default function MarketplacePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  // Preview URLs dari File — dibuat sekali per perubahan images lalu di-revoke
+  // saat berganti/unmount supaya tidak terjadi memory leak object URL.
+  const imageUrls = useMemo(() => images.map((file) => URL.createObjectURL(file)), [images]);
+  useEffect(() => {
+    return () => {
+      for (const url of imageUrls) URL.revokeObjectURL(url);
+    };
+  }, [imageUrls]);
 
   const loadVotes = (items: MarketProduct[]) => {
     if (items.length === 0) {
@@ -384,7 +393,7 @@ export default function MarketplacePage() {
                 {images.map((file, index) => (
                   <div key={index} className="relative group">
                     <img
-                      src={URL.createObjectURL(file)}
+                      src={imageUrls[index]}
                       alt={file.name}
                       className="h-20 w-24 rounded-md object-cover"
                     />
@@ -448,6 +457,7 @@ export default function MarketplacePage() {
                     <img
                       src={`/api/marketplace/${encodeURIComponent(product.id)}/image`}
                       alt={product.title}
+                      loading="lazy"
                       className="h-36 w-full rounded-md object-cover"
                     />
                   )}

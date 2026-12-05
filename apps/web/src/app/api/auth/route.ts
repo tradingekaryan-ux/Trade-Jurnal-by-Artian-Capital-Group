@@ -38,7 +38,7 @@ export const GET = handler(
       role: isUserRole(user?.role) ? user!.role : "member",
     });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );
 
 export const POST = handler(
@@ -79,7 +79,7 @@ export const POST = handler(
       role: isUserRole(user.role) ? user.role : "member",
     });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );
 
 export const DELETE = handler(
@@ -89,5 +89,5 @@ export const DELETE = handler(
     jar.set(AUTH_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
     return ok({ authenticated: false });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );

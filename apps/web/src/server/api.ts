@@ -24,11 +24,15 @@ export const bad = (message: string, status = 400) =>
  * Route wrapper: verifies the session, pins the tenant database for the whole
  * handler, and returns uniform JSON errors. Passing `public` skips auth but
  * still applies tenant context when a valid session is present.
+ *
+ * `skipSync` melewati snapshot-restore & journal-mirror sync. Gunakan untuk
+ * route yang tidak membaca/menulis data jurnal (marketplace, promos, quotes,
+ * ranking, auth, site config) supaya response jauh lebih cepat.
  */
 export const handler =
   <A extends unknown[]>(
     fn: (...args: A) => Promise<Response> | Response,
-    options: { public?: boolean } = {},
+    options: { public?: boolean; skipSync?: boolean } = {},
   ) =>
   async (...args: A): Promise<Response> => {
     try {
@@ -43,24 +47,26 @@ export const handler =
       const work = () => fn(...args);
       const userId = user?.id ?? (authDisabled ? "test-user" : null);
       if (!userId) return work();
-      await runAsUser(userId, async () => {
-        const { ensureRestored } = await import("./snapshot");
-        const { syncJournalsToLegacy } = await import("./legacy-sync");
-        try {
-          await ensureRestored(userId);
-        } catch (error) {
-          console.error("[snapshot] restore failed:", error);
-        }
-        // Supabase cfd_trades adalah source of truth: selalu rebuild mirror
-        // setelah restore agar trade baru/hapus tidak kalah oleh snapshot lama.
-        try {
-          await syncJournalsToLegacy(userId);
-        } catch (error) {
-          console.error("[journal] mirror sync failed:", error);
-        }
-      });
+      if (!options.skipSync) {
+        await runAsUser(userId, async () => {
+          const { ensureRestored } = await import("./snapshot");
+          const { syncJournalsToLegacy } = await import("./legacy-sync");
+          try {
+            await ensureRestored(userId);
+          } catch (error) {
+            console.error("[snapshot] restore failed:", error);
+          }
+          // Supabase cfd_trades adalah source of truth: selalu rebuild mirror
+          // setelah restore agar trade baru/hapus tidak kalah oleh snapshot lama.
+          try {
+            await syncJournalsToLegacy(userId);
+          } catch (error) {
+            console.error("[journal] mirror sync failed:", error);
+          }
+        });
+      }
       const result = await runAsUser(userId, work);
-      if (requestIsMutation(args[0])) {
+      if (requestIsMutation(args[0]) && !options.skipSync) {
         await runAsUser(userId, async () => {
           const { snapshotUser } = await import("./snapshot");
           await snapshotUser(userId);

@@ -23,5 +23,5 @@ export const GET = handler(
     }
     return ok({ url, enabled });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );

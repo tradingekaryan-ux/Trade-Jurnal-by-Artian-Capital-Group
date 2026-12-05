@@ -2,101 +2,48 @@ import { handler, ok, requireValue } from "@/server/api";
 import { currentUser } from "@/server/auth";
 import { newId, nowIso } from "@/server/ids";
 import { sql } from "@/server/pg";
+import { ensureMarketplaceTables } from "@/server/marketplace-tables";
 
-const ensureTables = async () => {
-  await sql.unsafe(
-    `create table if not exists marketplace_products (
-      id text primary key,
-      user_id text not null references users(id) on delete cascade,
-      kind text not null default 'product',
-      title text not null,
-      description text not null default '',
-      category text not null default 'indicator',
-      price_type text not null default 'free',
-      price_amount real not null default 0,
-      contact_enabled integer not null default 0,
-      url_enabled integer not null default 0,
-      contact_whatsapp text,
-      product_url text,
-      cover_image_url text,
-      cover_image_name text,
-      image_2_url text,
-      image_2_name text,
-      image_3_url text,
-      image_3_name text,
-      image_4_url text,
-      image_4_name text,
-      image_5_url text,
-      image_5_name text,
-      created_at text not null,
-      updated_at text not null
-    )`,
-    [],
-  );
-  // Tambah kolom baru jika tabel sudah ada dengan skema lama (delivery_type).
-  await sql.unsafe(
-    `alter table marketplace_products add column if not exists contact_enabled integer not null default 0`,
-    [],
-  );
-  await sql.unsafe(
-    `alter table marketplace_products add column if not exists url_enabled integer not null default 0`,
-    [],
-  );
-  await sql.unsafe(
-    `alter table marketplace_products add column if not exists contact_whatsapp text`,
-    [],
-  );
-  await sql.unsafe(
-    `create table if not exists marketplace_votes (
-      id text primary key,
-      product_id text not null references marketplace_products(id) on delete cascade,
-      user_id text not null references users(id) on delete cascade,
-      value integer not null check (value >= 1 and value <= 5),
-      created_at text not null,
-      updated_at text not null
-    )`,
-    [],
-  );
-  await sql.unsafe(
-    `create unique index if not exists marketplace_vote_unique on marketplace_votes (product_id, user_id)`,
-    [],
-  );
-};
+export const GET = handler(
+  async (request: Request) => {
+    await ensureMarketplaceTables();
 
-export const GET = handler(async (request: Request) => {
-  await ensureTables();
+    const ids = (new URL(request.url).searchParams.get("ids") ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+    const user = await currentUser();
+    return ok({ votes: await marketVoteSummary(ids, user?.id ?? null) });
+  },
+  { skipSync: true },
+);
 
-  const ids = (new URL(request.url).searchParams.get("ids") ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  const user = await currentUser();
-  return ok({ votes: await marketVoteSummary(ids, user?.id ?? null) });
-});
+export const POST = handler(
+  async (request: Request) => {
+    await ensureMarketplaceTables();
 
-export const POST = handler(async (request: Request) => {
-  await ensureTables();
+    const user = await currentUser();
+    requireValue(Boolean(user), "Silakan login untuk memberi bintang.");
+    const body = (await request.json()) as { productId?: string; value?: number };
+    requireValue(typeof body.productId === "string", "Produk id diperlukan.");
+    requireValue(
+      typeof body.value === "number" && body.value >= 1 && body.value <= 5,
+      "Nilai bintang harus 1–5.",
+    );
+    const product =
+      await sql`select id from marketplace_products where id = ${body.productId!} limit 1`;
+    requireValue(product.length > 0, "Produk tidak ditemukan.");
 
-  const user = await currentUser();
-  requireValue(Boolean(user), "Silakan login untuk memberi bintang.");
-  const body = (await request.json()) as { productId?: string; value?: number };
-  requireValue(typeof body.productId === "string", "Produk id diperlukan.");
-  requireValue(
-    typeof body.value === "number" && body.value >= 1 && body.value <= 5,
-    "Nilai bintang harus 1–5.",
-  );
-  const product =
-    await sql`select id from marketplace_products where id = ${body.productId!} limit 1`;
-  requireValue(product.length > 0, "Produk tidak ditemukan.");
-
-  const id = newId();
-  const timestamp = nowIso();
-  await sql`insert into marketplace_votes (id, product_id, user_id, value, created_at, updated_at)
-    values (${id}, ${body.productId!}, ${user!.id}, ${body.value}, ${timestamp}, ${timestamp})
-    on conflict (product_id, user_id) do update set value = ${body.value}, updated_at = ${timestamp}`;
-  const summary = (await marketVoteSummary([body.productId!], user!.id))[body.productId!]!;
-  return ok(summary);
-});
+    const id = newId();
+    const timestamp = nowIso();
+    await sql`insert into marketplace_votes (id, product_id, user_id, value, created_at, updated_at)
+      values (${id}, ${body.productId!}, ${user!.id}, ${body.value}, ${timestamp}, ${timestamp})
+      on conflict (product_id, user_id) do update set value = ${body.value}, updated_at = ${timestamp}`;
+    const summary = (await marketVoteSummary([body.productId!], user!.id))[body.productId!]!;
+    return ok(summary);
+  },
+  { skipSync: true },
+);
 
 export interface MarketVoteSummary {
   average: number;

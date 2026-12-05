@@ -293,6 +293,7 @@ export default function PromoPage() {
                 {promo.hasImage && (
                   <img
                     src={`/api/promos/${encodeURIComponent(promo.id)}/image`}
+                    loading="lazy"
                     alt={promo.title}
                     className="h-36 w-full rounded-md object-cover"
                   />

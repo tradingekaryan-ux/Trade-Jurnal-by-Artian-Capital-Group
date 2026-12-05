@@ -22,5 +22,5 @@ export const GET = handler(
     }
     return ok({ quotes, intervalMs: 3000 });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );

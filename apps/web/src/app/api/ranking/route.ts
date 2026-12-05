@@ -17,5 +17,5 @@ export const GET = handler(
       entries,
     });
   },
-  { public: true },
+  { public: true, skipSync: true },
 );

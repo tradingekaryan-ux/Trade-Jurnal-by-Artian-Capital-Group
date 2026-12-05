@@ -223,6 +223,7 @@ export default function IdeasPage() {
                 {idea.hasImage && (
                   <img
                     src={`/api/promos/${encodeURIComponent(idea.id)}/image`}
+                    loading="lazy"
                     alt={idea.title}
                     className="h-40 w-full rounded-md object-cover"
                   />

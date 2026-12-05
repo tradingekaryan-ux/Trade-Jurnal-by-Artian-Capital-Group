@@ -10,6 +10,7 @@ const PUBLIC_PATHS = new Set([
   "/api/ranking",
   "/api/quotes",
   "/api/discord-url",
+  "/api/health",
 ]);
 
 export const middleware = (request: NextRequest) => {

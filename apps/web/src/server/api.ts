@@ -49,8 +49,19 @@ export const handler =
       if (!userId) return work();
       if (!options.skipSync) {
         await runAsUser(userId, async () => {
-          const { ensureRestored } = await import("./snapshot");
+          const { ensureRestored, flushPendingSnapshot, hasPendingSnapshot } =
+            await import("./snapshot");
           const { syncJournalsToLegacy } = await import("./legacy-sync");
+          // Coba simpan ulang snapshot yang gagal sebelumnya agar tidak ada
+          // window kehilangan data saat snapshot terakhir gagal.
+          if (hasPendingSnapshot(userId)) {
+            try {
+              const flushed = await flushPendingSnapshot(userId);
+              if (flushed) console.info("[snapshot] pending snapshot recovered:", userId);
+            } catch (error) {
+              console.error("[snapshot] pending flush failed:", error);
+            }
+          }
           try {
             await ensureRestored(userId);
           } catch (error) {

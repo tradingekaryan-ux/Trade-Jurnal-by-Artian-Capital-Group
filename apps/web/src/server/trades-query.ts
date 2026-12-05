@@ -111,18 +111,21 @@ export const queryTrades = (
         effective.direction
           ? eq(trades.direction, effective.direction as "long" | "short")
           : undefined,
-        assetClassFilter?.length
-          ? inArray(trades.assetClass, assetClassFilter)
-          : undefined,
+        assetClassFilter?.length ? inArray(trades.assetClass, assetClassFilter) : undefined,
       ),
     )
     .orderBy(asc(trades.openedAt))
     .all();
   const timeZone = getTimeZone();
   const config = context();
+  // getAssetClassFilter() already narrowed the class in SQL with its expansion
+  // (cfd → forex/commodity/indice, crypto → spot/perp, stock → equity). The core
+  // predicate only compares exact values, so applying it again would drop every
+  // related row the expansion just matched.
+  const exact: TradeFilters = { ...effective, assetClass: undefined };
   const pairs = all
     .map((row) => ({ row, trade: rowToTrade(row, config) }))
-    .filter(({ trade }) => matchesFilters(trade, effective, timeZone));
+    .filter(({ trade }) => matchesFilters(trade, exact, timeZone));
   return {
     rows: pairs.map(({ row, trade }) => ({ ...row, status: trade.status })),
     trades: pairs.map((p) => p.trade),

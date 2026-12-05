@@ -59,7 +59,7 @@ export function readAiRequest(value: unknown, field: "question" | "date") {
       direction: ["long", "short"],
       status: ["closed", "open", "win", "loss", "breakeven"],
       reviewed: ["yes", "no"],
-      assetClass: ["equity", "futures", "forex", "option", "crypto", "cfd", "other"],
+      assetClass: ["equity", "stock", "futures", "forex", "option", "crypto", "cfd", "other"],
     };
     if (choices[key]) requireValue(choices[key].includes(v), `Invalid ${key} filter`);
     if (key === "weekdays")

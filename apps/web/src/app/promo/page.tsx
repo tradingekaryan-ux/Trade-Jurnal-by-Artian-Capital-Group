@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { CreatePostFab } from "@/components/create-post-fab";
 import { postJson, useMutation } from "@/lib/use-api";
 import { useToast } from "@/components/ui/toast";
 import { VoteBar } from "@/components/vote-bar";
@@ -86,7 +87,7 @@ export default function PromoPage() {
 
   const { show: showToast } = useToast();
 
-  const submit = async () => {
+  const submit = async (close?: () => void) => {
     setBusy(true);
     setError("");
     setMessage("");
@@ -110,6 +111,7 @@ export default function PromoPage() {
       setUrlEnabled(false);
       setImage(null);
       showToast({ title: "Promo berhasil diposting.", variant: "success" });
+      close?.();
       load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal membuat promo.");
@@ -198,93 +200,96 @@ export default function PromoPage() {
           </Card>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Buat promo baru</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="promo-title">Judul</Label>
-                <Input
-                  id="promo-title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Diskon 20% trading fee"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="promo-image">Gambar (opsional)</Label>
-                <Input
-                  id="promo-image"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="promo-description">Deskripsi</Label>
-              <textarea
-                id="promo-description"
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                placeholder="Detail penawaran, syarat, dan masa berlaku…"
-              />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="promo-code">Promo code</Label>
-                <div className="flex gap-2">
+        <CreatePostFab
+          title="Buat promo baru"
+          description="Bagikan promo, diskon, atau penawaran kepada komunitas."
+          label="Buat promo baru"
+        >
+          {(close) => (
+            <div className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="promo-title">Judul</Label>
                   <Input
-                    id="promo-code"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="ARTIAN20"
+                    id="promo-title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Diskon 20% trading fee"
                   />
-                  <label className="flex items-center gap-1 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={codeEnabled}
-                      onChange={(e) => setCodeEnabled(e.target.checked)}
-                    />{" "}
-                    Aktif
-                  </label>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="promo-image">Gambar (opsional)</Label>
+                  <Input
+                    id="promo-image"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+                  />
                 </div>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-url">URL</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="promo-url"
-                    type="url"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://…"
-                  />
-                  <label className="flex items-center gap-1 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={urlEnabled}
-                      onChange={(e) => setUrlEnabled(e.target.checked)}
-                    />{" "}
-                    Aktif
-                  </label>
+                <Label htmlFor="promo-description">Deskripsi</Label>
+                <textarea
+                  id="promo-description"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                  placeholder="Detail penawaran, syarat, dan masa berlaku…"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="promo-code">Promo code</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="promo-code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder="ARTIAN20"
+                    />
+                    <label className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={codeEnabled}
+                        onChange={(e) => setCodeEnabled(e.target.checked)}
+                      />{" "}
+                      Aktif
+                    </label>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="promo-url">URL</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="promo-url"
+                      type="url"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder="https://…"
+                    />
+                    <label className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={urlEnabled}
+                        onChange={(e) => setUrlEnabled(e.target.checked)}
+                      />{" "}
+                      Aktif
+                    </label>
+                  </div>
                 </div>
               </div>
+              {(error || message) && (
+                <p className={`text-sm ${error ? "text-destructive" : "text-profit"}`}>
+                  {error || message}
+                </p>
+              )}
+              <Button onClick={() => void submit(close)} disabled={busy || title.trim().length < 2}>
+                {busy ? "Memposting…" : "Posting promo"}
+              </Button>
             </div>
-            {(error || message) && (
-              <p className={`text-sm ${error ? "text-destructive" : "text-profit"}`}>
-                {error || message}
-              </p>
-            )}
-            <Button onClick={submit} disabled={busy || title.trim().length < 2}>
-              {busy ? "Memposting…" : "Posting promo"}
-            </Button>
-          </CardContent>
-        </Card>
+          )}
+        </CreatePostFab>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {promos.map((promo) => (

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { CreatePostFab } from "@/components/create-post-fab";
 import { useToast } from "@/components/ui/toast";
 
 const KINDS: readonly string[] = ["product", "service"];
@@ -116,7 +117,7 @@ export default function MarketplacePage() {
 
   const { show: showToast } = useToast();
 
-  const submit = async () => {
+  const submit = async (close?: () => void) => {
     setBusy(true);
     setError("");
     setMessage("");
@@ -148,6 +149,7 @@ export default function MarketplacePage() {
       setProductUrl("");
       setImages([]);
       showToast({ title: "Produk berhasil diposting.", variant: "success" });
+      close?.();
       load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal membuat produk.");
@@ -240,212 +242,216 @@ export default function MarketplacePage() {
           .
         </p>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Posting produk baru</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="market-title">Judul</Label>
-                <Input
-                  id="market-title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="EA Scalping Pro v2"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="market-kind">Jenis</Label>
-                <select
-                  id="market-kind"
-                  value={kind}
-                  onChange={(e) => setKind(e.target.value as "product" | "service")}
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {KIND_LABELS[k]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="market-category">Kategori</Label>
-                <Input
-                  id="market-category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Indicator, EA, Cbot, Signal, Jasa, dll."
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="market-price-type">Tipe Harga</Label>
-                <select
-                  id="market-price-type"
-                  value={priceType}
-                  onChange={(e) => setPriceType(e.target.value as any)}
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {PRICE_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {PRICE_LABELS[t]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {priceType === "fixed" && (
-                <div className="space-y-1">
-                  <Label htmlFor="market-price-amount">Harga (USD)</Label>
-                  <Input
-                    id="market-price-amount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={String(priceAmount)}
-                    onChange={(e) => setPriceAmount(Number(e.target.value) || 0)}
-                    placeholder="1.00"
-                  />
-                </div>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label>Opsi Kontak &amp; Unduhan (bisa pilih keduanya)</Label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={contactEnabled}
-                    onChange={(e) => setContactEnabled(e.target.checked)}
-                  />
-                  <Label>Hubungi Penjual (WhatsApp)</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={urlEnabled}
-                    onChange={(e) => setUrlEnabled(e.target.checked)}
-                  />
-                  <Label>Product URL (unduhan langsung)</Label>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Ini bukan ekspedisi fisik. Pilih kontak WhatsApp jika pembeli harus menghubungi Anda
-                terlebih dahulu, atau Product URL jika pembeli bisa mengunduh langsung. Keduanya
-                bisa aktif bersama.
-              </p>
-            </div>
-            {contactEnabled && (
-              <div className="space-y-1">
-                <Label htmlFor="market-contact-whatsapp">Nomor WhatsApp</Label>
-                <Input
-                  id="market-contact-whatsapp"
-                  type="tel"
-                  value={formattedWhatsapp}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^0-9+]/g, "");
-                    setContactWhatsapp(raw);
-                    setFormattedWhatsapp(formatWhatsapp(raw));
-                  }}
-                  placeholder="0812 3456 7890"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Pengguna akan diarahkan ke WhatsApp Anda untuk kontak langsung.
-                </p>
-              </div>
-            )}
-            {urlEnabled && (
+        <CreatePostFab
+          title="Posting produk baru"
+          description="Jual produk digital (EA, Cbot, Indicator, dll.) atau jasa."
+          label="Posting produk baru"
+        >
+          {(close) => (
+            <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label htmlFor="market-product-url">Product URL</Label>
+                  <Label htmlFor="market-title">Judul</Label>
                   <Input
-                    id="market-product-url"
-                    type="url"
-                    value={productUrl}
-                    onChange={(e) => setProductUrl(e.target.value)}
-                    placeholder="https://..."
+                    id="market-title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="EA Scalping Pro v2"
                   />
                 </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={urlEnabled}
-                    onChange={(e) => setUrlEnabled(e.target.checked)}
-                  />
-                  <Label>Aktifkan unduhan langsung</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="market-kind">Jenis</Label>
+                  <select
+                    id="market-kind"
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value as "product" | "service")}
+                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    {KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {KIND_LABELS[k]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-            )}
-            <div className="space-y-1">
-              <Label htmlFor="market-description">Deskripsi</Label>
-              <textarea
-                id="market-description"
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                placeholder="Fitur, cara instalasi, syarat, dan lain-lain…"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>Gambar (maksimal 5, cover wajib)</Label>
-              <div className="flex flex-wrap gap-2">
-                {images.map((file, index) => (
-                  <div key={index} className="relative group">
-                    <img
-                      src={imageUrls[index]}
-                      alt={file.name}
-                      className="h-20 w-24 rounded-md object-cover"
+                <div className="space-y-1">
+                  <Label htmlFor="market-category">Kategori</Label>
+                  <Input
+                    id="market-category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    placeholder="Indicator, EA, Cbot, Signal, Jasa, dll."
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="market-price-type">Tipe Harga</Label>
+                  <select
+                    id="market-price-type"
+                    value={priceType}
+                    onChange={(e) => setPriceType(e.target.value as any)}
+                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    {PRICE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {PRICE_LABELS[t]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {priceType === "fixed" && (
+                  <div className="space-y-1">
+                    <Label htmlFor="market-price-amount">Harga (USD)</Label>
+                    <Input
+                      id="market-price-amount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={String(priceAmount)}
+                      onChange={(e) => setPriceAmount(Number(e.target.value) || 0)}
+                      placeholder="1.00"
                     />
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => setImages(images.filter((_, i) => i !== index))}
-                      className="absolute -top-2 -right-2 h-6 w-6 p-0"
-                    >
-                      ×
-                    </Button>
                   </div>
-                ))}
-                {images.length < 5 && (
-                  <label className="flex h-20 w-24 items-center justify-center rounded-md border border-dashed border-muted text-xs text-muted-foreground hover:border-lime cursor-pointer group">
-                    <span className="group-hover:text-lime">+ Gambar</span>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      multiple
-                      className="sr-only"
-                      onChange={(e) => {
-                        const newFiles = Array.from(e.target.files ?? []);
-                        const remaining = 5 - images.length;
-                        setImages([...images, ...newFiles.slice(0, remaining)]);
-                      }}
-                    />
-                  </label>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">
-                Gambar pertama adalah cover produk. Maksimal 5 gambar, masing-masing maksimal 16 MB.
-              </p>
+              <div className="space-y-1">
+                <Label>Opsi Kontak &amp; Unduhan (bisa pilih keduanya)</Label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={contactEnabled}
+                      onChange={(e) => setContactEnabled(e.target.checked)}
+                    />
+                    <Label>Hubungi Penjual (WhatsApp)</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={urlEnabled}
+                      onChange={(e) => setUrlEnabled(e.target.checked)}
+                    />
+                    <Label>Product URL (unduhan langsung)</Label>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Ini bukan ekspedisi fisik. Pilih kontak WhatsApp jika pembeli harus menghubungi
+                  Anda terlebih dahulu, atau Product URL jika pembeli bisa mengunduh langsung.
+                  Keduanya bisa aktif bersama.
+                </p>
+              </div>
+              {contactEnabled && (
+                <div className="space-y-1">
+                  <Label htmlFor="market-contact-whatsapp">Nomor WhatsApp</Label>
+                  <Input
+                    id="market-contact-whatsapp"
+                    type="tel"
+                    value={formattedWhatsapp}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^0-9+]/g, "");
+                      setContactWhatsapp(raw);
+                      setFormattedWhatsapp(formatWhatsapp(raw));
+                    }}
+                    placeholder="0812 3456 7890"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Pengguna akan diarahkan ke WhatsApp Anda untuk kontak langsung.
+                  </p>
+                </div>
+              )}
+              {urlEnabled && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="market-product-url">Product URL</Label>
+                    <Input
+                      id="market-product-url"
+                      type="url"
+                      value={productUrl}
+                      onChange={(e) => setProductUrl(e.target.value)}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={urlEnabled}
+                      onChange={(e) => setUrlEnabled(e.target.checked)}
+                    />
+                    <Label>Aktifkan unduhan langsung</Label>
+                  </div>
+                </div>
+              )}
+              <div className="space-y-1">
+                <Label htmlFor="market-description">Deskripsi</Label>
+                <textarea
+                  id="market-description"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                  placeholder="Fitur, cara instalasi, syarat, dan lain-lain…"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Gambar (maksimal 5, cover wajib)</Label>
+                <div className="flex flex-wrap gap-2">
+                  {images.map((file, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={imageUrls[index]}
+                        alt={file.name}
+                        className="h-20 w-24 rounded-md object-cover"
+                      />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setImages(images.filter((_, i) => i !== index))}
+                        className="absolute -top-2 -right-2 h-6 w-6 p-0"
+                      >
+                        ×
+                      </Button>
+                    </div>
+                  ))}
+                  {images.length < 5 && (
+                    <label className="flex h-20 w-24 items-center justify-center rounded-md border border-dashed border-muted text-xs text-muted-foreground hover:border-lime cursor-pointer group">
+                      <span className="group-hover:text-lime">+ Gambar</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        multiple
+                        className="sr-only"
+                        onChange={(e) => {
+                          const newFiles = Array.from(e.target.files ?? []);
+                          const remaining = 5 - images.length;
+                          setImages([...images, ...newFiles.slice(0, remaining)]);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Gambar pertama adalah cover produk. Maksimal 5 gambar, masing-masing maksimal 16
+                  MB.
+                </p>
+              </div>
+              {(error || message) && (
+                <p className={`text-sm ${error ? "text-destructive" : "text-profit"}`}>
+                  {error || message}
+                </p>
+              )}
+              <Button
+                onClick={() => void submit(close)}
+                disabled={
+                  busy ||
+                  title.trim().length < 2 ||
+                  images.length === 0 ||
+                  (!contactEnabled && !urlEnabled)
+                }
+              >
+                {busy ? "Memposting…" : "Posting produk"}
+              </Button>
             </div>
-            {(error || message) && (
-              <p className={`text-sm ${error ? "text-destructive" : "text-profit"}`}>
-                {error || message}
-              </p>
-            )}
-            <Button
-              onClick={submit}
-              disabled={
-                busy ||
-                title.trim().length < 2 ||
-                images.length === 0 ||
-                (!contactEnabled && !urlEnabled)
-              }
-            >
-              {busy ? "Memposting…" : "Posting produk"}
-            </Button>
-          </CardContent>
-        </Card>
+          )}
+        </CreatePostFab>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => {

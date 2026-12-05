@@ -65,7 +65,7 @@ export function FilterBar({ title, actions }: { title: string; actions?: React.R
   };
   return (
     <>
-      <div className="journal-filter-bar sticky z-10 flex min-h-10 min-w-0 flex-wrap items-center gap-1.5 border-b bg-background/95 px-3 py-1.5 backdrop-blur">
+      <div className="journal-filter-bar sticky z-10 flex min-h-10 min-w-0 flex-wrap items-center gap-1.5 border-b bg-background/70 px-3 py-1.5 backdrop-blur-xl">
         <h1 className="mr-auto min-w-0 text-sm font-semibold tracking-tight">{title}</h1>
         {showFilters && (
           <>

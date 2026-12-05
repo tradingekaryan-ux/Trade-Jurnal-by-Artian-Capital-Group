@@ -286,7 +286,8 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
     return <div className="p-4 text-sm text-muted-foreground">Loading dashboard layout…</div>;
 
   return (
-    <div className="space-y-3 p-4">
+    // `reveal` slides the whole board up as the dashboard first paints.
+    <div className="reveal space-y-3 p-4" data-reveal="up">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <DashboardSavedLayouts

@@ -15,13 +15,7 @@ import { useVizTokens, tooltipStyle } from "./charts/tokens";
 import { cashSummary, currencyDigits, propMoney } from "@/lib/prop-firms";
 
 type Summary = ReturnType<typeof cashSummary>;
-export function PropCashSummary({
-  summary,
-  currency,
-}: {
-  summary: Summary;
-  currency: string;
-}) {
+export function PropCashSummary({ summary, currency }: { summary: Summary; currency: string }) {
   const money = (value: number) => (currency ? propMoney(value, currency) : "—");
   return (
     <div className="grid gap-3 md:grid-cols-3">
@@ -50,7 +44,7 @@ export function PropCashSummary({
       <Card>
         <CardContent className="p-5 sm:p-6">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--brand-ink)]" />
             Payouts received
           </p>
           <p className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums">
@@ -68,14 +62,13 @@ export function PropCashSummary({
           <p
             className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums"
             style={{
-              color:
-                !currency
-                  ? undefined
-                  : summary.net < 0
-                    ? "var(--loss)"
-                    : summary.net > 0
-                      ? "var(--profit)"
-                      : undefined,
+              color: !currency
+                ? undefined
+                : summary.net < 0
+                  ? "var(--loss)"
+                  : summary.net > 0
+                    ? "var(--profit)"
+                    : undefined,
             }}
           >
             {money(summary.net)}
@@ -86,9 +79,7 @@ export function PropCashSummary({
           <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
             Return on net cost{" "}
             <span className="text-foreground">
-              {!currency || summary.roi === null
-                ? "—"
-                : `${(summary.roi * 100).toFixed(1)}%`}
+              {!currency || summary.roi === null ? "—" : `${(summary.roi * 100).toFixed(1)}%`}
             </span>
           </p>
         </CardContent>
@@ -124,7 +115,7 @@ export function PropCashComparison({
               Money spent
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[var(--brand)]" />
+              <span className="h-2.5 w-2.5 rounded-sm bg-[var(--brand-ink)]" />
               Payouts received
             </span>
           </div>

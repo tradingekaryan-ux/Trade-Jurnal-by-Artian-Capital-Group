@@ -29,7 +29,6 @@ import {
   Settings,
   Share2,
   Trophy,
-  UserRound,
   Wallet,
   X,
 } from "lucide-react";
@@ -40,12 +39,14 @@ import { UserMenu, UserMenuCompact } from "./user-menu";
 import { PoweredByLuxAlgo } from "./powered-by-luxalgo";
 import { ThemeToggle } from "./theme";
 import { PageTransition } from "./page-transition";
+import { ScrollTopButton } from "./motion";
 import { Button } from "./ui/button";
 import { HoverHint } from "./ui/tooltip";
 
 /** Ordered like a standard workspace: overview → journals → daily workflow →
- * review → research → community → profile. Setup tools live in NAV_SETUP.
- * Every destination gets its own glyph because the desktop rail is icon-only. */
+ * review → research → community. Profile lives in the top-bar account menu;
+ * setup tools live in NAV_SETUP. Every destination gets its own glyph because
+ * the desktop rail is icon-only. */
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/journal/cfd", label: "CFD journal", icon: ChartCandlestick },
@@ -66,7 +67,6 @@ const NAV = [
   { href: "/share", label: "PnL & Post Share", icon: Share2 },
   { href: "/promo", label: "Promo", icon: Megaphone },
   { href: "/ideas", label: "Trades Idea", icon: Lightbulb },
-  { href: "/profile", label: "Profile", icon: UserRound },
 ] as const;
 
 const NAV_SETUP = [
@@ -224,7 +224,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="journal-shell flex min-h-dvh flex-col">
-      <header className="journal-topbar sticky top-0 flex h-12 shrink-0 items-center gap-2 border-b bg-background/95 px-2.5 backdrop-blur">
+      <header className="journal-topbar sticky top-0 flex h-12 shrink-0 items-center gap-2 border-b bg-background/70 px-2.5 backdrop-blur-xl">
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogPrimitive.Trigger asChild>
             <Button
@@ -282,13 +282,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="flex min-h-0 flex-1">
         <aside
-          className="journal-rail sticky top-12 hidden h-[calc(100dvh-3rem)] shrink-0 flex-col border-r bg-background lg:flex"
+          className="journal-rail sticky top-12 hidden h-[calc(100dvh-3rem)] shrink-0 flex-col border-r bg-background/70 backdrop-blur-xl lg:flex"
           aria-label="Sections"
         >
           {rail}
         </aside>
         <PageTransition>{children}</PageTransition>
       </div>
+      <ScrollTopButton />
     </div>
   );
 }

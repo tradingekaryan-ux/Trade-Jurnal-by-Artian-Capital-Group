@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Shell } from "@/components/shell";
+import { AmbientBackground } from "@/components/motion";
 import { FloatingDiscord } from "@/components/floating-discord";
 import { ToastProvider } from "@/components/ui/toast";
 import { ActionPopup } from "@/components/action-popup";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense>
             <ThemeProvider>
               <ToastProvider>
+                <AmbientBackground />
                 <Shell>{children}</Shell>
                 <FloatingDiscord />
                 <ActionPopup />

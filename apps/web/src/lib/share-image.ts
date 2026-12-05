@@ -466,11 +466,7 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
     drawBlackLeftGradient(ctx, W, H, options.overlayOpacity ?? 0);
   }
 
-  // ── 2. ARTIAN Capital Group logo (top-left) ───────────────────────────────
-  const logoH = Math.round(H * (isLandscape ? 0.082 : 0.07));
-  const logoY = Math.round(H * 0.048);
-  drawArtianWordmark(ctx, pad, logoY, logoH, brandIcon);
-
+  // ── 2. Mode-specific rendering (post / pnl) ─────────────────────────────────
   if (options.mode === "post") {
     // ── POST / REPOST card — matching PDF font, colors & black/lime identity ─
     const cardX = pad;
@@ -547,6 +543,11 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
     renderPnlContent(ctx, options, W, H, pad, isLandscape, avatarImg, accent);
   }
 
+  // ── 3. ARTIAN Capital Group logo (top-left, di atas semua layer) ──────────
+  const logoH = Math.round(H * (isLandscape ? 0.082 : 0.07));
+  const logoY = Math.round(H * 0.048);
+  drawArtianWordmark(ctx, pad, logoY, logoH, brandIcon);
+
   // ── 4. QR code tile (bottom-right) ───────────────────────────────────────
   const qrSize = Math.round(H * (isLandscape ? 0.205 : 0.17));
   drawQrTile(ctx, SHARE_SITE_URL, W - pad - qrSize, H - pad - qrSize, qrSize);
@@ -576,40 +577,29 @@ function renderPnlContent(
   const pnlStat = options.stats.find((s) => s.type === "pnl") ?? options.stats[0];
   const leftW = isLandscape ? Math.round(W * 0.56) : W - pad * 2;
 
-  // ── Extra solid-left scrim so text stays readable over bright backgrounds ─
-  const panel = ctx.createLinearGradient(0, 0, W * (isLandscape ? 0.6 : 0.95), 0);
-  panel.addColorStop(0, "rgba(0,0,0,0.5)");
-  panel.addColorStop(0.75, "rgba(0,0,0,0.34)");
-  panel.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = panel;
-  ctx.fillRect(0, 0, W * (isLandscape ? 0.6 : 0.95), H);
-
   // ── 1. Title ──────────────────────────────────────────────────────────────
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ffffff";
-  ctx.font = `600 ${isLandscape ? 64 : 54}px ${SANS_FONT}`;
+  ctx.font = `700 ${isLandscape ? 64 : 54}px ${SANS_FONT}`;
   const titleY = Math.round(H * 0.245);
   ctx.fillText(options.title.toUpperCase().slice(0, 26), pad, titleY, leftW);
 
-  // ── 2. Highlight bar — full-width rounded panel with the hero number ──────
+  // ── 2. Highlight bar — lebar menyesuaikan teks di dalamnya (dengan padding) ─
   const barY = titleY + Math.round(H * 0.04);
   const barH = Math.round(H * 0.15);
-  ctx.fillStyle = accent;
-  roundRect(ctx, pad, barY, leftW, barH, Math.round(H * 0.026));
-  ctx.fill();
-
   const hlText = options.highlightText ?? pnlStat?.value ?? "+$0.00";
   ctx.fillStyle = "#050608";
-  ctx.font = `700 ${Math.round(barH * 0.62)}px ${SANS_FONT}`;
+  ctx.font = `800 ${Math.round(barH * 0.62)}px ${SANS_FONT}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(
-    hlText.slice(0, 24),
-    pad + Math.round(barH * 0.28),
-    barY + barH / 2 + 2,
-    leftW - Math.round(barH * 0.56),
-  );
+  const hlW = ctx.measureText(hlText.slice(0, 24)).width;
+  const barPad = Math.round(barH * 0.34);
+  const barW = Math.min(hlW + barPad * 2, leftW - Math.round(barH * 0.2));
+  ctx.fillStyle = accent;
+  roundRect(ctx, pad, barY, barW, barH, Math.round(H * 0.026));
+  ctx.fill();
+  ctx.fillText(hlText.slice(0, 24), pad + barPad, barY + barH / 2 + 2);
 
   // ── 3. Stat grid — 2 columns × 2 rows (pnl stat lives in the bar) ─────────
   const gridStats = options.stats.filter((s) => s.type !== "pnl").slice(0, 4);

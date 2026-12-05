@@ -121,9 +121,6 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
   ctx.fillStyle = panel;
   ctx.fillRect(0, 0, W * 0.62, H);
 
-  // ── 2. ARTIAN Capital Group logo (top-left) ───────────────────────────────
-  drawArtianWordmark(ctx, pad, 52, 88, brandIcon);
-
   // ── 3. Title + rank bar + Edge Score hero ─────────────────────────────────
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -229,7 +226,10 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
     avatarImg,
   );
 
-  // ── 8. Bottom-Right Crisp QR Code ─────────────────────────────────────────
+  // ── 8. ARTIAN Capital Group logo (top-left, di atas semua layer) ──────────
+  drawArtianWordmark(ctx, pad, 52, 88, brandIcon);
+
+  // ── 9. Bottom-Right Crisp QR Code ─────────────────────────────────────────
   const qrSize = 230;
   drawQrTile(ctx, SHARE_SITE_URL, W - pad - qrSize, H - pad - qrSize, qrSize);
 

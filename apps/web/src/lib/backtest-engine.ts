@@ -262,7 +262,7 @@ export function generateResults(trades: BacktestTrade[]): BacktestResults {
     totalTrades > 0 ? netPnL / totalTrades : 0;
 
   // Profit factor = gross profit / gross loss
-  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : totalTrades > 0 ? ("inf" as number) : 0;
+  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : totalTrades > 0 ? Infinity : 0;
 
   // Expectancy = (win rate * avg win) - (loss rate * avg loss)
   const avgWin =

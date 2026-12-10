@@ -18,6 +18,8 @@ import type { EdgeScoreComponents } from "@luxalgo/journal-core";
 import {
   SANS_FONT,
   SHARE_SITE_URL,
+  BRAND_COLOR,
+  BRAND_INK,
   drawArtianWordmark,
   loadBrandIcon,
   drawBlackLeftGradient,
@@ -86,7 +88,7 @@ export const renderCertificatePng = async (opt: CertificateOptions): Promise<Blo
   const ctx = canvas.getContext("2d")!;
 
   const pad = 68;
-  const lime = "#7CE810";
+  const lime = BRAND_COLOR;
   // Left content column: fills the panel but stops clear of the top-right
   // user card (x ≥ 1432) and the bottom-right QR tile (x ≥ 1622).
   const leftW = 1072;

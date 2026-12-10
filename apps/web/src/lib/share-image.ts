@@ -3,6 +3,10 @@ import { drawQrCode } from "./barcode";
 /** URL website yang tertanam di QR code semua share PNG/sertifikat. */
 export const SHARE_SITE_URL = "https://artiancapitalgroup.vercel.app";
 
+/** Warna branding website */
+export const BRAND_COLOR = "#7CE810";
+export const BRAND_INK = "#4d7c0f";
+
 export type ShareSize = "1920x1080" | "1080x1080";
 export type ShareBgTheme = "default" | "dark" | "light";
 
@@ -172,7 +176,7 @@ export const drawArtianWordmark = (
   ctx.font = `700 ${Math.round(h * 0.5)}px ${WORDMARK_FONT}`;
   ctx.fillText("ARTIAN", tx, y + h * 0.04);
 
-  ctx.fillStyle = "#7CE810";
+  ctx.fillStyle = BRAND_COLOR;
   ctx.font = `400 ${Math.round(h * 0.27)}px ${WORDMARK_FONT}`;
   ctx.fillText("Capital Group", tx, y + h * 0.66);
   ctx.restore();
@@ -185,7 +189,7 @@ export const drawDefaultChartBackground = (
   ctx: CanvasRenderingContext2D,
   W: number,
   H: number,
-  accent = "#7CE810",
+  accent = BRAND_COLOR,
 ): void => {
   ctx.save();
   const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -439,7 +443,7 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
     options.pnlValue !== undefined
       ? options.pnlValue < 0
       : (pnlStat?.value.trim().startsWith("-") ?? false);
-  const accent = isLoss ? "#E62020" : "#7CE810";
+  const accent = isLoss ? "#E62020" : BRAND_COLOR;
 
   const pad = Math.round(W * 0.036);
 
@@ -475,6 +479,8 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
     const cardH = Math.round(H * 0.635);
 
     ctx.fillStyle = "rgba(8, 10, 14, 0.90)";
+/* Warna latar card: gelap seperti background */
+/* Warna latar card: gelap seperti background */
     roundRect(ctx, cardX, cardY, cardW, cardH, 16);
     ctx.fill();
     ctx.strokeStyle = "rgba(124, 232, 16, 0.45)";
@@ -489,7 +495,7 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
     ctx.font = `600 ${Math.round(H * 0.022)}px ${SANS_FONT}`;
     const pillW = ctx.measureText(pillText).width + 32;
     const pillH = Math.round(H * 0.046);
-    ctx.fillStyle = "#7CE810";
+    ctx.fillStyle = BRAND_COLOR;
     ctx.fillRect(cardX + ip, cardY + ip, pillW, pillH);
     ctx.fillStyle = "#050608";
     ctx.textAlign = "left";
@@ -505,7 +511,7 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
       options.username ?? "@username",
       options.journalName ?? "Artian Capital",
       options.postDate ?? "",
-      "#7CE810",
+      BRAND_COLOR,
       avatarImg,
     );
 
@@ -532,7 +538,7 @@ export const renderSharePng = async (options: ShareImageOptions): Promise<Blob> 
       ctx.font = `700 ${Math.round(H * 0.026)}px ${SANS_FONT}`;
       const pw = ctx.measureText(pText).width + 36;
       const ph = Math.round(H * 0.056);
-      ctx.fillStyle = "#7CE810";
+      ctx.fillStyle = BRAND_COLOR;
       ctx.fillRect(cardX + ip, py, pw, ph);
       ctx.fillStyle = "#050608";
       ctx.textBaseline = "middle";

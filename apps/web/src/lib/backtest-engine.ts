@@ -17,7 +17,7 @@ export interface BacktestTrade {
   tp: number; // take profit price
   pnl: number; // profit/loss
   status: "open" | "closed" | "hit_sl" | "hit_tp";
-  reason?: "sl" | "tp" | "manual";
+  reason?: "sl" | "tp" | "manual" | "signal";
 }
 
 /**
@@ -73,9 +73,15 @@ export function runBacktest(
     resolved: false,
   };
 
+  // Early return if not enough data
+  if (bars.length < 2) {
+    state.resolved = true;
+    return state;
+  }
+
   // Process each bar for trade execution
   for (let i = 1; i < bars.length; i++) {
-    const bar = bars[i];
+    const bar = bars[i]!;
     const prevBar = bars[i - 1];
 
     // Check for open trades - could enter new trades here
@@ -85,30 +91,30 @@ export function runBacktest(
     for (const trade of state.openTrades) {
       if (trade.direction === "long") {
         // Long: SL hit if low <= sl, TP hit if high >= tp
-        if ((bar.low as number) <= trade.sl) {
+        if (bar.low <= trade.sl) {
           trade.exitPrice = trade.sl;
-          trade.exitTime = bar.time as number;
+          trade.exitTime = bar.time;
           trade.pnl = (trade.sl - trade.entryPrice) * trade.size;
           trade.status = "hit_sl";
           moveTrade(trade, state);
-        } else if ((bar.high as number) >= trade.tp) {
+        } else if (bar.high >= trade.tp) {
           trade.exitPrice = trade.tp;
-          trade.exitTime = bar.time as number;
+          trade.exitTime = bar.time;
           trade.pnl = (trade.tp - trade.entryPrice) * trade.size;
           trade.status = "hit_tp";
           moveTrade(trade, state);
         }
       } else {
         // Short: SL hit if high >= sl, TP hit if low <= tp
-        if ((bar.high as number) >= trade.sl) {
+        if (bar.high >= trade.sl) {
           trade.exitPrice = trade.sl;
-          trade.exitTime = bar.time as number;
+          trade.exitTime = bar.time;
           trade.pnl = (trade.entryPrice - trade.sl) * trade.size;
           trade.status = "hit_sl";
           moveTrade(trade, state);
-        } else if ((bar.low as number) <= trade.tp) {
+        } else if (bar.low >= trade.tp) {
           trade.exitPrice = trade.tp;
-          trade.exitTime = bar.time as number;
+          trade.exitTime = bar.time;
           trade.pnl = (trade.entryPrice - trade.tp) * trade.size;
           trade.status = "hit_tp";
           moveTrade(trade, state);
